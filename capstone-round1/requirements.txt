@@ -1,0 +1,18 @@
+
+# Blue Insurance AI Assistant MVP
+#
+# This prototype is implemented as an n8n workflow and does not require
+# Python packages. The following external services/runtime components are
+# required or optional when running n8n/workflow.json:
+#
+# Required:
+# - n8n workflow automation runtime
+# - Google Sheets with OAuth2 credentials
+# - Approved OpenAI-compatible LLM API credentials
+#
+# Optional:
+# - LangSmith API credentials for workflow tracing
+# - Tableau Desktop/Reader for the dashboard workbook
+#
+# Configure credentials in n8n's credential store. Do not place API keys or
+# other secrets in this repository.
