@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue Insurance - Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5f9;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .chat-box {
+      width: 100%;
+      max-width: 500px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 80vh;
+    }
+    .header {
+      background: #0f4c81;
+      color: #fff;
+      padding: 15px;
+      font-weight: bold;
+    }
+    .messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 10px;
+      max-width: 80%;
+      line-height: 1.4;
+    }
+    .bot {
+      background: #e6eef7;
+      color: #111;
+      align-self: flex-start;
+    }
+    .user {
+      background: #0f4c81;
+      color: #fff;
+      align-self: flex-end;
+    }
+    .mode-buttons {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    .mode-btn {
+      padding: 8px 12px;
+      border: 1px solid #0f4c81;
+      background: #fff;
+      color: #0f4c81;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .mode-btn.active {
+      background: #0f4c81;
+      color: #fff;
+    }
+    .footer {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid #ddd;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .send-btn {
+      padding: 10px 16px;
+      background: #0f4c81;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-box">
+    <div class="header">Blue Insurance — Virtual Assistant</div>
+
+    <div class="messages" id="messages">
+      <div class="bubble bot">
+        Hi there! I'm Blue 👋 With what can I help you today? 
+        You can ask me an enquiry or leave a review:
+        <div class="mode-buttons">
+          <button type="button" class="mode-btn active" id="btn-enquiry" onclick="selectMode('enquiry')">
+            Ask an Enquiry
+          </button>
+          <button type="button" class="mode-btn" id="btn-review" onclick="selectMode('review')">
+            Leave a Review
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <form class="footer" id="chat-form">
+      <input id="text-input" type="text" placeholder="Type your question..." required />
+      <button class="send-btn" type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const CHAT_URL = "https://ac-ft-26-10-05.n8n.irn.hk/webhook/5bd0d32f-fa16-4abd-8530-6c3ad331ecc6/chat";
+    let currentMode = "enquiry";
+
+    function selectMode(mode) {
+      currentMode = mode;
+      document.getElementById("btn-enquiry").classList.toggle("active", mode === "enquiry");
+      document.getElementById("btn-review").classList.toggle("active", mode === "review");
+
+      const input = document.getElementById("text-input");
+      input.placeholder = mode === "review"
+        ? "Write your review..."
+        : "Type your question...";
+
+      addBubble(
+        mode === "review" ? "Mode selected: Leave a Review." : "Mode selected: Ask an Enquiry.",
+        "bot"
+      );
+    }
+
+    function addBubble(text, sender) {
+      const div = document.createElement("div");
+      div.className = `bubble ${sender}`;
+      div.textContent = text;
+      const box = document.getElementById("messages");
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = document.getElementById("text-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      addBubble(text, "user");
+      input.value = "";
+      const waitingBubble = addBubble("Thinking...", "bot");
+
+      try {
+        const response = await fetch(CHAT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chatInput: text,
+            record_type: currentMode
+          })
+        });
+
+        const data = await response.json();
+        waitingBubble.textContent = data.output || data.text || "Received!";
+      } catch (error) {
+        waitingBubble.textContent = "I couldn't connect right now. Check that the URL is correct and n8n is running/active.";
+      }
+    });
+  </script>
+</body>
+</html>
