@@ -1,0 +1,9 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Local runtime/configuration files
+.n8n/
+node_modules/
+*.log
