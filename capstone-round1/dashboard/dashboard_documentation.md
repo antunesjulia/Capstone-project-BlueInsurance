@@ -6,6 +6,8 @@ The dashboard is the employee reporting and insights component of the MVP. It he
 
 ## Data and limitations
 
+The dataset is synthetic reference data generated for the Blue Insurance educational case study. It is used to inform the prototype's policy, FAQ, and review-analysis context, but it is not real customer feedback.
+
 The dashboard uses [Insurance Customer Reviews by Emre Kaan Yilmaz](https://www.kaggle.com/datasets/emrekaany/insurance-customer-reviews-crm-action-plans), packaged in the Tableau workbook as a CSV and extract. It contains 400 reviews dated January 2022–April 2025. Every record has `AIGenerated = True`, so the data is synthetic/AI-generated and is not verified Blue Insurance customer data.
 
 The dashboard measures describe this sample only. Estimated handling time is based on assumed minutes per generated task, and sentiment, rating changes, and keyword mentions are signals for review—not measured automation, urgency, customer-retention risk, satisfaction, or business performance.
@@ -31,15 +33,15 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
     MVP Justification: Automating routine review responses frees up ~18+ hours of repetitive manual work (out of 69.5 estimated handling hours) so agents can focus on complex cases.
 
-- 29% of reviews (117 cases) are high-risk escalations: Claims delays (78), billing/premium disputes (24), and aggressive sales complaints (15) carry a 94%–100% negative sentiment rate.
+- 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%–100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
 
-    MVP Justification: Automated sentiment triage lets the assistant instantly flag and route urgent escalations to senior agents—and log structured compliance/coaching alerts for employee reports.
+    MVP Justification: Automated sentiment and topic triage can flag potentially sensitive or unresolved themes for trained staff review and create structured employee-report fields. Staff, not the dashboard or model, determine urgency and escalation handling.
 
 - 43 repeat customers saw their ratings drop over time: Returning customers account for 67% of all reviews, and a significant share are having worse experiences on follow-up interactions, keeping the overall average rating stuck at 2.98 / 5.0.
 
     MVP Justification: Proactive AI tracking and faster enquiry resolution help catch recurring friction early, directly reducing churn risk.
 
-Together, these numbers show that an MVP AI assistant doesn't just save administrative time—it solves a clear 24/7 coverage gap, automates over half of routine review management, and gives teams real-time visibility into urgent escalations and recurring customer friction.
+Together, these numbers illustrate how an MVP AI assistant could support review prioritisation, draft preparation, and visibility into recurring customer-service themes. They do not prove a 24/7 coverage gap, automation savings, urgency, or business impact.
 
-```[cite: 1, 2]
+
 Interpretation note: These insights are based on an AI-generated synthetic dataset and do not represent verified feedback from real Blue Insurance customers. They are used to illustrate the types of patterns, workload, and service challenges that an AI-assisted customer-service MVP could help analyse and manage. The findings support the case for testing the MVP, but real customer data would be required to validate the business impact.

@@ -8,9 +8,9 @@ This makes insurance different from a general customer-service use case. A helpf
 
 ## Case-study and data limitations
 
-This project uses public material and a synthetic review dataset about a medium-sized insurer named Blue Insurance. It is not evidence of Blue Insurance's internal operations, customer needs, performance, or endorsement of the project.
+This project uses a synthetic review dataset generated for the Blue Insurance educational case study. It is intended to represent the type of customer-service and insurance-product context used to design the prototype, but it is not evidence of Blue Insurance's internal operations, customer needs, performance, or endorsement of the project.
 
-The dataset, [Insurance Customer Reviews by Emre Kaan Yilmaz](https://www.kaggle.com/datasets/emrekaany/insurance-customer-reviews-crm-action-plans), contains 400 reviews dated January 2022 to April 2025. Every record has `AIGenerated = True`; therefore, the figures below describe the prototype sample only. The keyword counts are simple text mentions, are not mutually exclusive, and are not a validated insurance taxonomy.
+The reference dataset, [Insurance Customer Reviews by Emre Kaan Yilmaz](https://www.kaggle.com/datasets/emrekaany/insurance-customer-reviews-crm-action-plans), contains 400 reviews dated January 2022 to April 2025. Its description and records identify the content as generated for Blue Insurance, and every record has `AIGenerated = True`; therefore, the figures below describe a synthetic Blue Insurance prototype sample only. The keyword counts are simple text mentions, are not mutually exclusive, and are not a validated insurance taxonomy.
 
 ## Insurance-sector signals in the sample
 
@@ -25,7 +25,7 @@ The sample reflects several stages of the insurance customer journey:
 | Digital servicing | 47 mention “website” | Customers may need help accessing policy information, documents, or self-service functions; the assistant should not claim that a system action was completed. |
 | Customer sentiment | 215 positive, 47 neutral, and 138 negative reviews | Sentiment can prioritize review handling, but it is not a measure of claim severity, urgency, truth, or regulatory risk. |
 
-The sample also contains insurance-product references including auto, home, homeowner, and renters insurance. This supports testing the assistant across more than one product context, but it does not provide a complete product catalogue or approved policy wording.
+The sample contains insurance-product references including auto, home, homeowner, and renters insurance. These references form the starting point for the synthetic Blue Insurance policy and FAQ documents and the prototype taxonomy. They do not by themselves provide complete policy wording or establish the company's real product catalogue; the reference documents may be refined as the project scope develops.
 
 ## Sector opportunity
 

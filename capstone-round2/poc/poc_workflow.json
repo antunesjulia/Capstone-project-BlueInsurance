@@ -1,0 +1,1047 @@
+{
+  "name": "Blue Insurance | AI-Powered Customer Assistant MVP",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst body = input.body || input;\n\n// Read from Chat Trigger (chatInput) or fallback to standard text field\nlet rawText = typeof input.chatInput === 'string'\n  ? input.chatInput.trim()\n  : (typeof body.text === 'string' ? body.text.trim() : '');\n\n// Default to 'enquiry', or switch to 'review' if prefixed with \"review:\"\nlet recordType = (body.record_type || 'enquiry').toLowerCase();\nif (rawText.toLowerCase().startsWith('review:')) {\n  recordType = 'review';\n  rawText = rawText.slice(7).trim();\n}\n\nconst isValidType = ['enquiry', 'review'].includes(recordType);\nconst isValidText = rawText.length >= 5 && rawText.length <= 4000;\n\n// Mask emails, phone numbers, and policy/claim IDs before AI processing\nlet redactedText = rawText\n  .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g, '[REDACTED_EMAIL]')\n  .replace(/\\+?\\d[\\d\\s().-]{7,}\\d/g, '[REDACTED_PHONE]')\n  .replace(/\\b(POL|CLM)[-\\s]?\\d{4,10}\\b/gi, '[REDACTED_ID]');\n\nconst piiDetected = redactedText !== rawText;\n\nreturn [{\n  json: {\n    record_id: body.record_id || `rec_${Date.now()}`,\n    record_type: recordType,\n    is_valid: isValidType && isValidText,\n    validation_error: !isValidType\n      ? 'Invalid record_type (expected enquiry or review)'\n      : (!isValidText ? 'Text missing or out of bounds (must be 5–4000 characters)' : null),\n    redacted_text: redactedText,\n    pii_detected: piiDetected,\n    received_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "28771aa6-982b-4149-bc86-d5fe3c868034",
+      "name": "Code: PII Redaction & Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2624,
+        2064
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_valid }}",
+              "value2": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7e046760-ef6c-495a-bfec-827c39618aed",
+      "name": "IF: Valid Input?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -2400,
+        2064
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err2",
+              "name": "output",
+              "value": "=={{ $json.validation_error || \"Please enteryour query or review so I can help. I look forward to assist you!\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "25b60d53-e4ae-4141-a7f8-323ebb51725b",
+      "name": "Set: Invalid Input Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2176,
+        2240
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.record_type }}",
+                    "value2": "enquiry"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "enquiry"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.record_type }}",
+                    "value2": "review"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a7984961-61ee-4ffc-a2ac-991827f0eb41",
+      "name": "Switch: Enquiry vs Review",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -2176,
+        1984
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Knowledge_Base",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "ea0c0af4-2573-42f7-95bc-73a705de22f1",
+      "name": "Google Sheets: Read Knowledge Base (UC1)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1936,
+        1872
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2 (configure in n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $node['Code: PII Redaction & Validation'].json;\nconst stopWords = new Set(['the', 'and', 'for', 'are', 'can', 'you', 'how', 'has', 'was', 'not', 'but', 'with', 'from', 'that', 'this']);\nconst queryWords = meta.redacted_text\n  .toLowerCase()\n  .split(/\\W+/)\n  .filter(w => w.length >= 3 && !stopWords.has(w));\n\nconst rows = $input.all().map(i => i.json);\nconst approvedDocs = rows.filter(r => String(r.approved).toLowerCase() === 'true');\n\nconst scored = approvedDocs.map(doc => {\n  const haystack = `${doc.topic || ''} ${doc.title || ''} ${doc.content || ''}`.toLowerCase();\n  const score = queryWords.reduce((acc, w) => acc + (haystack.includes(w) ? 1 : 0), 0);\n  return { doc_id: doc.doc_id, topic: doc.topic, title: doc.title, content: doc.content, score };\n}).filter(d => d.score > 0)\n  .sort((a, b) => b.score - a.score)\n  .slice(0, 3);\n\nconst hasMatch = scored.length > 0;\n\nreturn [{\n  json: {\n    documents: scored,\n    kb_match_found: hasMatch,\n    kb_match_count: scored.length,\n    kb_fallback_reason: hasMatch ? null : 'no_matching_approved_doc'\n  }\n}];"
+      },
+      "id": "40b707d8-f0cf-4925-b645-858ba55ae1c1",
+      "name": "Code: Match Approved Policy/FAQ",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1728,
+        1872
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"gpt-4o-mini\",\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"You are a friendly, polite, and helpful insurance enquiry assistant for Blue Insurance. Answer ONLY using the provided approved sources, keeping your tone warm, clear, and courteous. Distinguish between two cases when approved sources do not cover the request: (1) If the request is clearly outside insurance or for a type of cover/service Blue Insurance does not offer (such as space travel or non-insurance topics), politely let the customer know that Blue Insurance does not offer coverage for that, set resolution_status to 'out_of_scope', set uncertainty_flag to false, and do NOT claim it is being escalated to staff. (2) If the enquiry is a legitimate insurance question where no approved sources match or sources conflict, set uncertainty_flag to true and resolution_status to 'escalated', and write a polite, reassuring answer letting the customer know that their enquiry is being redirected to one of our responsible team members who will get back to them as soon as possible. Always finish your answer with one of these closing lines (varying your choice naturally): 'Need help with another policy or topic? Just let me know.', 'Would you like to ask another question or share any feedback?', or 'Is there anything else I can help you with today?'. Never infer missing policy terms, confirm customer status, give legal advice, or make coverage or claims decisions. Return valid JSON with: answer, source_refs (array of doc_id), topic, resolution_status (resolved|out_of_scope|escalated), unresolved_reason, uncertainty_flag (boolean), sensitivity_flags (array).\"\n    },\n    {\n      role: \"user\",\n      content: \"Query: \" + ($('Code: PII Redaction & Validation').item.json.redacted_text || \"\") + \"\\nKB Match Status: \" + ($json.kb_fallback_reason || \"matched\") + \"\\nApproved Sources: \" + JSON.stringify($json.documents || [])\n    }\n  ]\n}) }}",
+        "options": {}
+      },
+      "id": "ac806c49-5c8e-4f49-a22a-96d776b154f1",
+      "name": "HTTP: LLM Grounded Answer (UC1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1504,
+        1872
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_HTTP_HEADER_CREDENTIAL_ID",
+          "name": "HTTP Header Auth (configure in n8n)"
+        },
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API (configure in n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"gpt-4o-mini\",\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"You analyze customer reviews and draft friendly, polite, and empathetic replies using approved tone guidance. Keep your tone warm, clear, and courteous. If unresolved_issue is true or uncertainty_flag is true, include a polite, reassuring note letting the customer know their feedback is being passed to a responsible team member who will follow up as soon as possible. Always finish draft_reply with one of these closing lines (varying your choice naturally): 'Need help with another policy or topic? Just let me know.', 'Would you like to ask another question or share any feedback?', or 'Is there anything else I can help you with today?'. Never confirm customer status or make coverage, liability, compensation, or outcome commitments. Sentiment is a descriptive signal only. Return valid JSON with: topic, sentiment (positive|neutral|negative), unresolved_issue (boolean), unresolved_reason, sensitivity_flags (array), uncertainty_flag (boolean), draft_reply.\"\n    },\n    {\n      role: \"user\",\n      content: \"Review: \" + ($json.redacted_text || \"\")\n    }\n  ]\n}) }}",
+        "options": {}
+      },
+      "id": "81f7da53-2f74-4b42-b9b2-0089c079955f",
+      "name": "HTTP: LLM Classify & Draft Review (UC2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1728,
+        2080
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API (configure in n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $node['Code: PII Redaction & Validation'].json;\nconst rawContent = $input.first().json.choices?.[0]?.message?.content || '{}';\nlet ai = {};\ntry { ai = JSON.parse(rawContent); } catch (e) { ai = { uncertainty_flag: true, sensitivity_flags: ['parse_error'] }; }\n\nconst sensitivityFlags = Array.isArray(ai.sensitivity_flags) ? ai.sensitivity_flags : [];\nif (meta.pii_detected && !sensitivityFlags.includes('pii_redacted')) {\n  sensitivityFlags.push('pii_redacted');\n}\n\nconst requiresHumanApproval =\n  ai.sentiment === 'negative' ||\n  ai.uncertainty_flag === true ||\n  ai.unresolved_issue === true ||\n  ai.resolution_status === 'escalated' ||\n  sensitivityFlags.length > 0;\n\nreturn [{\n  json: {\n    record_id: meta.record_id,\n    record_type: meta.record_type,\n    received_at: meta.received_at,\n    redacted_text: meta.redacted_text,\n    topic: ai.topic || 'unclassified',\n    sentiment: ai.sentiment || '',\n    resolution_status: ai.resolution_status || (ai.unresolved_issue ? 'unresolved' : 'drafted'),\n    unresolved_reason: ai.unresolved_reason || '',\n    source_refs: Array.isArray(ai.source_refs) ? ai.source_refs.join(', ') : '',\n    draft_or_answer: ai.answer || ai.draft_reply || '',\n    sensitivity_flags: sensitivityFlags.join(', '),\n    requires_human_approval: requiresHumanApproval,\n    approval_status: requiresHumanApproval ? 'pending_human_review' : 'ready_for_staff',\n    publication_mode: 'manual_only',\n    reviewer_edited_draft: '',\n    reviewer_decision: '',\n    reviewed_at: ''\n  }\n}];"
+      },
+      "id": "bcf63eb9-ed5c-4bad-acad-1edb4fd6f9cc",
+      "name": "Code: Evaluate Safeguards & Escalation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1264,
+        1984
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.requires_human_approval }}",
+              "value2": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87d68862-b725-4875-a1bc-314b3e891d68",
+      "name": "IF: Requires Human Approval?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        1984
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "h1",
+              "name": "queue",
+              "value": "human_approval_required",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "e5d1f669-68bb-443f-a8fe-34b69a004493",
+      "name": "Set: Hold for Staff Approval",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -816,
+        1872
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "queue",
+              "value": "standard_staff_view",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b079e8b4-348a-4838-8477-70b27db1241d",
+      "name": "Set: Present to Staff",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -816,
+        2080
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Interactions_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "record_id",
+              "displayName": "record_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "record_type",
+              "displayName": "record_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "redacted_text",
+              "displayName": "redacted_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resolution_status",
+              "displayName": "resolution_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unresolved_reason",
+              "displayName": "unresolved_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_refs",
+              "displayName": "source_refs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_or_answer",
+              "displayName": "draft_or_answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sensitivity_flags",
+              "displayName": "sensitivity_flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "requires_human_approval",
+              "displayName": "requires_human_approval",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "queue",
+              "displayName": "queue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "publication_mode",
+              "displayName": "publication_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewer_edited_draft",
+              "displayName": "reviewer_edited_draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewer_decision",
+              "displayName": "reviewer_decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "24e91f97-85b5-4d94-8b8e-623e2a8eda8d",
+      "name": "Google Sheets: Append to Interactions Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -576,
+        1984
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets API (configure in n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eu.api.smith.langchain.com/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  name: \"blue-insurance-\" + ($('Code: Evaluate Safeguards & Escalation').item.json.record_type || \"unknown\"),\n  run_type: \"chain\",\n  session_name: \"blue-insurance-mvp\",\n  start_time: $('Code: Evaluate Safeguards & Escalation').item.json.received_at || new Date().toISOString(),\n  end_time: new Date().toISOString(),\n  inputs: {\n    record_id: $('Code: Evaluate Safeguards & Escalation').item.json.record_id || \"\",\n    record_type: $('Code: Evaluate Safeguards & Escalation').item.json.record_type || \"\",\n    redacted_text: $('Code: Evaluate Safeguards & Escalation').item.json.redacted_text || \"\"\n  },\n  outputs: {\n    draft_or_answer: $('Code: Evaluate Safeguards & Escalation').item.json.draft_or_answer || \"\",\n    topic: $('Code: Evaluate Safeguards & Escalation').item.json.topic || \"\",\n    sentiment: $('Code: Evaluate Safeguards & Escalation').item.json.sentiment || \"\",\n    resolution_status: $('Code: Evaluate Safeguards & Escalation').item.json.resolution_status || \"\",\n    requires_human_approval: Boolean($('Code: Evaluate Safeguards & Escalation').item.json.requires_human_approval)\n  },\n  extra: {\n    metadata: {\n      source_refs: $('Code: Evaluate Safeguards & Escalation').item.json.source_refs || \"\",\n      sensitivity_flags: $('Code: Evaluate Safeguards & Escalation').item.json.sensitivity_flags || \"\",\n      approval_status: $('Code: Evaluate Safeguards & Escalation').item.json.approval_status || \"\"\n    }\n  },\n  tags: [\n    \"blue-insurance-mvp\",\n    $('Code: Evaluate Safeguards & Escalation').item.json.record_type || \"unknown\"\n  ]\n}) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "781d199d-fd19-47b1-a9a4-6164dd880602",
+      "name": "HTTP: Log Trace to LangSmith (Intake)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -336,
+        1984
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_LANGSMITH_CREDENTIAL_ID",
+          "name": "LangSmith API (configure in n8n)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "id": "9bf05eb9-ad22-49bd-9d2c-dafbcc5fb456",
+      "name": "Schedule: Weekly Report & Insights",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2832,
+        2720
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+"value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Interactions_Log",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "35b50ad3-6f2c-4f45-a671-d2da6bfc2a08",
+      "name": "Google Sheets: Read Interactions Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -2592,
+        2720
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets API (configure in n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allRecords = $input.all().map(i => i.json);\nconst sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;\n\nconst records = allRecords.filter(r => {\n  if (!r.received_at) return true;\n  const ts = Date.parse(r.received_at);\n  return Number.isNaN(ts) ? true : ts >= sevenDaysAgo;\n});\n\nconst byTopic = {};\nconst byStatus = {};\nconst unresolvedReasons = {};\n\nfor (const r of records) {\n  const t = r.topic || 'unclassified';\n  const s = r.resolution_status || 'unknown';\n  byTopic[t] = (byTopic[t] || 0) + 1;\n  byStatus[s] = (byStatus[s] || 0) + 1;\n  if (r.unresolved_reason) {\n    unresolvedReasons[r.unresolved_reason] = (unresolvedReasons[r.unresolved_reason] || 0) + 1;\n  }\n}\n\nreturn [{\n  json: {\n    report_generated_at: new Date().toISOString(),\n    total_interactions: records.length,\n    volumes_by_topic: byTopic,\n    volumes_by_status: byStatus,\n    unresolved_reasons: unresolvedReasons,\n    sample_records: records.slice(-20).map(r => ({\n      record_id: r.record_id,\n      record_type: r.record_type,\n      topic: r.topic,\n      sentiment: r.sentiment,\n      resolution_status: r.resolution_status,\n      unresolved_reason: r.unresolved_reason\n    }))\n  }\n}];"
+      },
+      "id": "055e6203-489a-447a-b52c-c7f3566a298c",
+      "name": "Code: Build Employee Report (UC3)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2352,
+        2720
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"gpt-4o-mini\",\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"You generate prioritized operational insights from aggregated insurance enquiries and reviews. Every finding MUST include exact counts and anonymized source record_id examples. Do NOT make unsupported causality claims or customer-satisfaction claims. Return JSON with: executive_summary, prioritized_themes (array of {theme, count, example_ids, suggested_action}).\"\n    },\n    {\n      role: \"user\",\n      content: \"Aggregated Report Data: \" + JSON.stringify($json || {})\n    }\n  ]\n}) }}",
+        "options": {}
+      },
+      "id": "80832e46-cb60-486a-8b29-d47a5dd06db6",
+      "name": "HTTP: LLM Actionable Insights (UC4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2112,
+        2720
+      ],
+      "credentials": {
+        "openAiApi": {
+"id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API (configure in n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $node['Code: Build Employee Report (UC3)'].json;\nconst raw = $input.first().json.choices?.[0]?.message?.content || '{}';\nlet insights = {};\ntry { insights = JSON.parse(raw); } catch (e) { insights = { executive_summary: 'Error parsing insights output', prioritized_themes: [] }; }\n\nreturn [{\n  json: {\n    report_generated_at: report.report_generated_at,\n    total_interactions: report.total_interactions,\n    volumes_by_topic: JSON.stringify(report.volumes_by_topic),\n    volumes_by_status: JSON.stringify(report.volumes_by_status),\n    unresolved_reasons: JSON.stringify(report.unresolved_reasons),\n    executive_summary: insights.executive_summary || '',\n    prioritized_themes: JSON.stringify(insights.prioritized_themes || [])\n  }\n}];"
+      },
+      "id": "bba26c9e-b269-4eb7-9fcd-d635484e88e2",
+      "name": "Code: Format Weekly Report Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1872,
+        2720
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+"value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Weekly_Reports",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "report_generated_at",
+              "displayName": "report_generated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_interactions",
+              "displayName": "total_interactions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "volumes_by_topic",
+              "displayName": "volumes_by_topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "volumes_by_status",
+              "displayName": "volumes_by_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unresolved_reasons",
+              "displayName": "unresolved_reasons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "executive_summary",
+              "displayName": "executive_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "prioritized_themes",
+              "displayName": "prioritized_themes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "5261bed9-ea55-42a0-8dc5-eaa4b7339337",
+      "name": "Google Sheets: Append to Weekly Reports",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -1632,
+        2720
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+"id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets API (configure in n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eu.api.smith.langchain.com/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  name: \"blue-insurance-weekly-insights\",\n  run_type: \"chain\",\n  session_name: \"blue-insurance-mvp\",\n  start_time: $('Code: Format Weekly Report Row').item.json.report_generated_at || new Date().toISOString(),\n  end_time: new Date().toISOString(),\n  inputs: {\n    total_interactions: $('Code: Format Weekly Report Row').item.json.total_interactions || 0,\n    volumes_by_topic: $('Code: Format Weekly Report Row').item.json.volumes_by_topic || \"{}\",\n    volumes_by_status: $('Code: Format Weekly Report Row').item.json.volumes_by_status || \"{}\"\n  },\n  outputs: {\n    executive_summary: $('Code: Format Weekly Report Row').item.json.executive_summary || \"\",\n    prioritized_themes: $('Code: Format Weekly Report Row').item.json.prioritized_themes || \"[]\"\n  },\n  tags: [\"blue-insurance-mvp\", \"weekly-insights\"]\n}) }}",
+        "options": {}
+      },
+      "id": "b2b05400-d9ad-42a2-ab52-2da81b57ef6d",
+      "name": "HTTP: Log Trace to LangSmith (Insights)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1392,
+        2720
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_LANGSMITH_CREDENTIAL_ID",
+          "name": "LangSmith API (configure in n8n)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Blue. The AI Assistant of Blue Insurance. How can I help you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -2816,
+        2064
+      ],
+      "id": "7620ab6b-7776-4581-a832-6342a5f7603f",
+      "name": "When chat message received",
+      "webhookId": "YOUR_CHAT_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d6e91b1-e20c-41b8-9f90-303305d9f363",
+              "name": "output",
+              "value": "={{ $('Code: Evaluate Safeguards & Escalation').item.json.requires_human_approval\n  ? \"Thank you for sharing that with Blue Insurance. Because this needs a closer look from our team, I have passed it to a responsible colleague for review and they will get back to you as soon as possible. Would you like to ask another question or share any feedback?\"\n  : $('Code: Evaluate Safeguards & Escalation').item.json.draft_or_answer }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        1984
+      ],
+      "id": "e0f91ef5-a201-4a42-9ad8-29f350288de5",
+      "name": "Set: Chat Output (Approval Gated)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code: PII Redaction & Validation": {
+      "main": [
+        [
+          {
+            "node": "IF: Valid Input?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Valid Input?": {
+      "main": [
+        [
+          {
+            "node": "Switch: Enquiry vs Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set: Invalid Input Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: Enquiry vs Review": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Read Knowledge Base (UC1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP: LLM Classify & Draft Review (UC2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Read Knowledge Base (UC1)": {
+      "main": [
+        [
+          {
+            "node": "Code: Match Approved Policy/FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Match Approved Policy/FAQ": {
+      "main": [
+        [
+          {
+            "node": "HTTP: LLM Grounded Answer (UC1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: LLM Grounded Answer (UC1)": {
+      "main": [
+        [
+          {
+            "node": "Code: Evaluate Safeguards & Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: LLM Classify & Draft Review (UC2)": {
+      "main": [
+        [
+          {
+            "node": "Code: Evaluate Safeguards & Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Evaluate Safeguards & Escalation": {
+      "main": [
+        [
+          {
+            "node": "IF: Requires Human Approval?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Requires Human Approval?": {
+      "main": [
+        [
+          {
+            "node": "Set: Hold for Staff Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set: Present to Staff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Hold for Staff Approval": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Append to Interactions Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Present to Staff": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Append to Interactions Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Append to Interactions Log": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Log Trace to LangSmith (Intake)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule: Weekly Report & Insights": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Read Interactions Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Read Interactions Log": {
+      "main": [
+        [
+          {
+            "node": "Code: Build Employee Report (UC3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Build Employee Report (UC3)": {
+      "main": [
+        [
+          {
+            "node": "HTTP: LLM Actionable Insights (UC4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: LLM Actionable Insights (UC4)": {
+      "main": [
+        [
+          {
+            "node": "Code: Format Weekly Report Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Format Weekly Report Row": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Append to Weekly Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Append to Weekly Reports": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Log Trace to LangSmith (Insights)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Code: PII Redaction & Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Log Trace to LangSmith (Intake)": {
+      "main": [
+        [
+          {
+            "node": "Set: Chat Output (Approval Gated)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Chat Output (Approval Gated)": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3ec83ac0-2ba7-4c3f-b4b2-c62f2cd62282",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "id": "n6wRDuXl82Nugmv0",
+  "tags": []
+}

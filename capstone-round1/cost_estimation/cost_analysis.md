@@ -26,6 +26,8 @@ The ranges are indicative and overlap with the one-week prototype plan only if t
 
 ## One-time labour cost assumption
 
+**Rate benchmark note:** The illustrative EUR 400 per 8-hour day assumption uses the lower end of the junior LLM-engineer contract day-rate range shown in the [Promptly Recruitment 2026 salary guide](https://promptlyrecruitment.com/salary-guide). This benchmark is directional, reflects a particular market and role, and is not a quoted contractor rate. Procurement should obtain a current quote based on the required skills, location, seniority, and engagement length.
+
 For planning purposes, use an illustrative day rate of **€400 per 8-hour day**, equivalent to **€50 per hour**. This is an assumption for the prototype business case, not a quoted contractor rate.
 
 | Estimated effort | Calculation | Illustrative labour cost |
@@ -34,6 +36,22 @@ For planning purposes, use an illustrative day rate of **€400 per 8-hour day**
 | 72 hours | 9 days × €400 | **€3,600** |
 
 The estimated one-time labour range is therefore **€2,500–€3,600**, before tax, expenses, or production-readiness work.
+
+## Prototype versus company rollout
+
+The estimate above covers a **seven-day educational prototype** built by one person with synthetic or de-identified data, approved documents, no core-system integration, and a manual approval process. It should not be presented as the time or cost required to introduce the assistant into a company.
+
+A company pilot would require additional work across business ownership, information security, privacy, compliance, service operations, knowledge-base governance, integration, testing, training, and change management. An indicative planning range is **30-50 implementation days (240-400 hours)**, equivalent to **EUR 12,000-20,000** at the same illustrative day rate. This is a pilot-planning range, not a production quote, and excludes internal staff time, procurement, tax, vendor subscriptions, and major policy or claims-system integration.
+
+| Company-pilot phase | Indicative duration | Main activities |
+|---|---:|---|
+| Discovery and governance | 1-2 weeks | Confirm owner, target service journeys, data flows, legal basis, risk classification, success measures, and escalation ownership. |
+| Knowledge and data preparation | 1-2 weeks | Approve source documents, establish version control, prepare representative test cases, define retention and access rules, and validate redaction. |
+| Technical hardening and integration | 2-4 weeks | Configure environments, secrets, access controls, monitoring, backups, failure handling, and any approved service or system integrations. |
+| Controlled pilot and evaluation | 2-3 weeks | Run with selected staff, measure grounding and escalation performance, collect corrections, test incident handling, and refine the knowledge base. |
+| Training and go-live decision | 1 week | Train reviewers, document operating procedures, approve publication controls, review pilot evidence, and decide whether to scale, revise, or stop. |
+
+These phases may overlap, but company dependencies can extend the calendar beyond the effort range. A production deployment would need a separate estimate after the pilot confirms volumes, integrations, service levels, compliance requirements, and the human-review operating model.
 
 ## Vendor pricing assumptions
 
