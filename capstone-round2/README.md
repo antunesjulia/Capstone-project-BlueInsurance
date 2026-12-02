@@ -1,4 +1,4 @@
-# Blue Insurance — Capstone Round 2
+# Blue Insurance — AI-Powered Insurance Customer Assistant MVP
 
 Round 2 develops a safety-first AI customer-assistance MVP for Blue Insurance, an educational case study of a medium-sized insurer. The project demonstrates how AI can support repetitive customer-service work while keeping insurance decisions, escalation, and publication under human control.
 
