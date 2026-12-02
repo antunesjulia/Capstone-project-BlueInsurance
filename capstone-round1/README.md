@@ -1,4 +1,4 @@
-# README: AI-Powered Insurance Customer Assistant
+# README: AI-Powered Insurance Customer Assistant POC
 
 ## Project overview
 
