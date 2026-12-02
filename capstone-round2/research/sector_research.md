@@ -25,7 +25,7 @@ The sample reflects several stages of the insurance customer journey:
 | Digital servicing | 47 mention “website” | Customers may need help accessing policy information, documents, or self-service functions; the assistant should not claim that a system action was completed. |
 | Customer sentiment | 215 positive, 47 neutral, and 138 negative reviews | Sentiment can prioritize review handling, but it is not a measure of claim severity, urgency, truth, or regulatory risk. |
 
-The sample contains insurance-product references including auto, home, homeowner, and renters insurance. These references form the starting point for the synthetic Blue Insurance policy and FAQ documents and the prototype taxonomy. They do not by themselves provide complete policy wording or establish the company's real product catalogue; the reference documents may be refined as the project scope develops.
+The sample contains insurance-product references including auto, home, homeowner, and renters insurance. The current synthetic FAQ and policy files additionally define Small-Business/Business-Liability Insurance and Flood Insurance as a Homeowners add-on. These materials define the current prototype scope; they do not establish a real company's product catalogue.
 
 ## Sector opportunity
 

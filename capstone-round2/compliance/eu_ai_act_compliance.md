@@ -40,7 +40,7 @@ It is nevertheless an AI system that directly interacts with people through the 
 | Requirement | MVP action |
 |---|---|
 | AI interaction disclosure | Tell the customer at the start of the chat that Blue is an AI assistant. The existing greeting should state this plainly, for example: “I’m Blue, an AI assistant for Blue Insurance.” Do not imply that the customer is speaking to a human. |
-| AI-generated content transparency | Preserve the distinction between an AI draft and an approved staff response. The workflow already uses `publication_mode: manual_only`; retain this control and label staff-facing drafts. Confirm which provider-side machine-readable marking obligations apply to the chosen model/API and downstream system. |
+| AI-generated content transparency | Disclose the AI chat interaction and preserve the distinction between routine informational answers, AI drafts, and approved staff responses. Keep `publication_mode: manual_only` for official staff publication and label staff-facing drafts. Confirm which provider-side machine-readable marking obligations apply to the chosen model/API and downstream system. |
 | Human accountability | Keep staff responsible for coverage, claims, legal, compensation, complaint, urgency, and final-publication decisions. Sentiment, topic, and sensitivity flags must remain decision-support signals. |
 | AI literacy | Staff and administrators who operate, review, or rely on the system should receive role-appropriate training on capabilities, limitations, hallucination risk, PII handling, escalation, and the meaning of model classifications. Article 4 AI-literacy obligations apply to providers and deployers. |
 | Instructions and user information | Provide clear internal instructions and customer-facing privacy/AI information covering purpose, limitations, escalation, and how to contact staff. |
@@ -76,7 +76,7 @@ The project should nevertheless complete an internal compliance assessment befor
 2. Confirm that the workflow does not access live policy, claims, pricing, underwriting, or eligibility systems.
 3. Confirm the role of Blue Insurance as deployer and, if applicable, provider of the branded complete system.
 4. Verify the AI disclosure in the chat greeting and label internal AI drafts.
-5. Verify that human approval and manual-only publication remain technically enforced.
+5. Verify that routine informational answers remain within the approved scope and that unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases remain approval-routed; official insurance decisions and commitments must not be automated.
 6. Test grounded answers, out-of-scope questions, uncertain answers, negative reviews, sensitive messages, malformed input, PII redaction, and urgent escalation.
 7. Record model, prompt, workflow, knowledge-base, and integration versions used for testing.
 8. Review privacy, security, retention, third-party, and cross-border-transfer controls alongside the GDPR documentation.

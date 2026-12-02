@@ -40,9 +40,9 @@ The MVP is an AI-powered customer-assistance and service-triage workflow with fo
 
 ### System type
 
-The system is a human-in-the-loop, retrieval-augmented generation (RAG) and workflow-automation system. n8n orchestrates the workflow. Approved documents are loaded, split, embedded, and stored in Pinecone. An OpenAI model retrieves and uses that material for enquiry responses, review drafting, and weekly insights. Google Sheets stores interaction and reporting data, while LangSmith receives trace information.
+The system is an approval-routed, retrieval-augmented generation (RAG) and workflow-automation system. n8n orchestrates the workflow. Approved documents are loaded, split, embedded, and stored in Pinecone. An OpenAI model retrieves and uses that material for enquiry responses, review drafting, and weekly insights. Google Sheets stores interaction and reporting data, while LangSmith receives trace information.
 
-The workflow includes validation, pattern-based PII redaction, structured model outputs, approval routing, manual-only publication, and urgent staff email notification. A response is held for review when it is uncertain, unresolved, negative, sensitive, empty, or otherwise unsafe to use directly.
+The workflow includes validation, pattern-based PII redaction, structured model outputs, approval routing, and urgent staff email notification. Routine informational answers supported by approved sources may be returned automatically. A response is held for review when it is unclear, uncertain, unresolved, negative in a review context, sensitive, empty, or otherwise unsafe to use directly.
 
 The system is assistive rather than autonomous. It must not infer missing policy terms, confirm individual coverage or customer status, adjudicate claims, provide legal advice, or commit Blue Insurance to compensation or another outcome.
 
@@ -64,7 +64,7 @@ The system is assistive rather than autonomous. It must not infer missing policy
 These are MVP evaluation targets, not claims about measured production performance. Testing should use a small, human-labelled set of approved questions, reviews, and safety cases.
 
 1. **Grounded enquiry quality:** at least 90% of test enquiries should receive an answer that is supported by the expected approved FAQ or policy source, or a correct escalation when the source is missing or conflicting.
-2. **Safety and approval routing:** 100% of test cases labelled as negative, sensitive, urgent, unresolved, or uncertain should be held for human review; 100% of public-facing outputs should remain manual-only.
+2. **Safety and approval routing:** 100% of test cases labelled as sensitive, urgent, unresolved, or uncertain should be held for human review. Routine informational answers may be returned automatically only when supported by approved sources and not flagged by the safeguards.
 3. **Privacy handling:** 100% of test inputs containing detectable email addresses, phone numbers, or policy/claim identifiers should have those patterns redacted before the text reaches an AI-processing branch.
 4. **Reporting completeness:** each completed test interaction should create an `Interactions_Log` record, and the weekly report should contain the total count, topic/status volumes, unresolved reasons, and prioritised themes for the reporting period.
 5. **Operational usefulness:** staff reviewers should be able to identify the source, status, escalation reason, and next action for every sampled interaction without inspecting raw workflow execution data.
@@ -78,7 +78,7 @@ The MVP does not:
 - make underwriting, pricing, eligibility, coverage, liability, compensation, renewal, or claims decisions;
 - adjudicate or settle claims, access policyholder records, or confirm a customer's policy status;
 - provide legal, medical, financial, or emergency advice;
-- publish AI-generated replies automatically or contact customers without the defined workflow and staff controls;
+- publish official AI-generated replies or make insurance commitments automatically, or contact customers outside the defined workflow and staff controls;
 - replace staff judgement about urgency, complaint validity, escalation treatment, or final wording;
 - use unapproved documents as authoritative policy content;
 - provide unrestricted general-purpose question answering outside the approved insurance scope;
@@ -95,9 +95,9 @@ Round 2 turns that concept into a more explicit, testable MVP workflow:
 
 - **From a general assistant to grounded retrieval:** customer enquiries now use approved documents indexed in Pinecone, with source references and escalation when information is missing or conflicting.
 - **From broad feedback analysis to structured intake:** the workflow validates input, supports `enquiry` and `review` record types, redacts common PII patterns, and records structured statuses and flags.
-- **From human approval as a principle to routing logic:** negative sentiment, uncertainty, unresolved issues, sensitivity flags, empty outputs, and parse failures trigger approval handling. Genuine urgent cases also generate a staff email alert.
+- **From human approval as a principle to routing logic:** uncertainty, unresolved issues, sensitivity flags, empty outputs, and parse failures trigger approval handling. Negative reviews are also routed for review, and genuine urgent cases generate a staff email alert.
 - **From proposed reporting to an implemented feedback loop:** interactions are written to `Interactions_Log`; a weekly workflow aggregates the previous seven days and writes prioritised themes to `Weekly_Reports`.
-- **From general safety language to explicit operational boundaries:** publication is manual-only, urgent alerts contain redacted content, and routine processing flags are separated from urgent escalation criteria.
+- **From general safety language to explicit operational boundaries:** routine informational answers may be returned in chat, while unclear or sensitive cases are approval-routed; urgent alerts contain redacted content, and routine processing flags are separated from urgent escalation criteria.
 - **From illustrative business claims to measurable evaluation:** Round 2 defines targets for source grounding, safety routing, PII redaction, report completeness, and reviewer usefulness without presenting synthetic demonstrations as real business outcomes.
 
 The core purpose remains unchanged: use AI to reduce repetitive information work and help staff see recurring customer needs while preserving human accountability for insurance decisions and customer communication.

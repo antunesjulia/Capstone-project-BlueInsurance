@@ -13,7 +13,7 @@ The MVP supports four connected use cases:
 3. Log interactions and create weekly employee reports.
 4. Generate evidence-based operational insights and potential knowledge-base improvements.
 
-The system is a human-in-the-loop retrieval-augmented generation workflow. It validates input, redacts common PII patterns, retrieves approved information, applies safeguards, routes uncertain or sensitive cases for review, and keeps publication manual-only.
+The system is an approval-routed retrieval-augmented generation workflow. Routine informational enquiries supported by approved sources may receive an automatic chat answer. Unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases are routed to staff, and the workflow does not make insurance decisions or publish official commitments automatically.
 
 ## Main deliverables
 
@@ -77,13 +77,13 @@ Use synthetic or de-identified data only.
 3. For the POC, configure the `Knowledge_Base`, `Interactions_Log`, and `Weekly_Reports` Google Sheets tabs.
 4. For the MVP, configure the approved Google Drive folder, Pinecone index and namespace, and the `Interactions_Log` and `Weekly_Reports` tabs.
 5. Test a resolved enquiry, an unanswered enquiry, a review, invalid input, PII redaction, and an urgent or sensitive case.
-6. Confirm that outputs are logged, sensitive cases are held or escalated, and no response is automatically published as an official insurance decision.
+6. Confirm that outputs are logged, routine informational enquiries can receive an answer, and unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases are held or escalated rather than treated as official insurance decisions.
 
 Detailed POC instructions are in [poc_documentation.md](poc/poc_documentation.md). The MVP workflow and safeguards are described in [mvp_documentation.md](mvp/mvp_documentation.md).
 
 ## Scope and safety boundaries
 
-The project does not automate underwriting, pricing, eligibility, coverage, liability, compensation, renewals, claims adjudication, legal advice, or policy-status decisions. It does not access live policyholder systems or publish AI-generated customer replies automatically.
+The project does not automate underwriting, pricing, eligibility, coverage, liability, compensation, renewals, claims adjudication, legal advice, or policy-status decisions. Routine informational chat answers are permitted, but sensitive, unclear, uncertain, unresolved, or otherwise unsafe interactions are approval-routed and official insurance decisions or commitments are never automated.
 
 Sentiment, topic, uncertainty, and sensitivity labels are descriptive routing signals. They do not establish complaint severity, urgency, regulatory risk, or the truth of a customer's account. Staff remain responsible for reviewing, editing, approving, rejecting, and escalating outputs.
 

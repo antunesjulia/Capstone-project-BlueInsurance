@@ -2,7 +2,7 @@
 
 ## Scenario and research basis
 
-Blue Insurance is used as an educational case study of a medium-sized insurer. The Kaggle review dataset is synthetic and generated for the Blue Insurance case study; it is used as a reference for developing the synthetic policy and FAQ material and the prototype product taxonomy. The current working documents describe travel, car-hire excess, pet, and gadget insurance, but that product scope can be refined as the reference documents evolve. The project does not claim to describe Blue Insurance's internal operations, customer needs, or performance.
+Blue Insurance is used as an educational case study of a medium-sized insurer. The Kaggle review dataset is synthetic and generated for the Blue Insurance case study; it is used as a reference for developing the synthetic policy and FAQ material and the prototype product taxonomy. The current working FAQ and policy documents describe Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance as a Homeowners add-on. These products define the current prototype scope. The project does not claim to describe Blue Insurance's internal operations, customer needs, or performance.
 
 External sector research supports the direction of the MVP. EIOPA reports that insurers are exploring generative AI across the value chain, with customer service, claims management, and sales and distribution among the most active areas. Its digitalisation work also identifies customer service and FAQ support as relevant applications. This supports testing a bounded information and triage assistant, while the regulatory and operational limits below remain essential. See [EIOPA's report on generative AI in insurance](https://www.eiopa.europa.eu/document/download/bec886e2-dea0-4bbe-9624-d5f23f85700a_en?filename=EIOPA-BoS-25-679-GenAI-Report.pdf) and its [report on digitalisation in the European insurance sector](https://www.eiopa.europa.eu/publications/eiopas-report-digitalisation-european-insurance-sector_en).
 
@@ -12,7 +12,7 @@ The prototype also follows data-minimisation, purpose-limitation, transparency, 
 
 A medium-sized insurer may have meaningful volumes of repetitive customer questions and feedback but fewer specialist resources than a large insurer to monitor every interaction, maintain extensive service operations, or build several separate automation systems. These use cases are therefore deliberately narrow and connected:
 
-- They address recurring language and information-handling work across travel, car-hire excess, pet, and gadget products.
+- They address recurring language and information-handling work across the approved Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance materials.
 - They can start with approved policy and FAQ documents, synthetic or de-identified examples, and a small workflow rather than direct access to core policy or claims systems.
 - They support staff by retrieving, classifying, summarising, and drafting; they do not automate coverage, claims, liability, compensation, or legal decisions.
 - They create measurable outputs such as grounded-answer quality, unresolved-question counts, draft-review time, escalation rates, and recurring FAQ gaps.
@@ -24,21 +24,21 @@ The central problem is that customers need timely, understandable information, w
 
 ### 1. Customer enquiry assistant: Answer product and process questions
 
-- **Need:** Customers may need quick answers about travel cover, car-hire excess, pet or gadget insurance, payments, renewals, documentation, and claims processes. Travel customers may also need information outside normal office hours or while travelling across time zones.
+- **Need:** Customers may need quick answers about Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, or Flood Insurance, as well as payments, renewals, documentation, and claims processes.
 - **Proposal:** Use retrieval over approved Blue Insurance policy and FAQ documents. The assistant answers general questions in plain language and provides traceability to the relevant source document or FAQ ID.
 - **AI role:** Understand the question, retrieve relevant material, and generate a grounded answer. The model must not infer missing policy terms, confirm case-specific coverage, or decide a claim.
 - **Value and fit:** This can reduce repetitive document searches for a medium-sized service team and provide consistent first-line information without requiring a large 24/7 support operation. Questions involving a person's policy, claim, urgency, or uncertainty are routed to staff.
 
 ### 2. Manage customer reviews and feedback
 
-- **Need:** Staff need to understand feedback about travel disruption, car-hire excess, pet or gadget claims, billing, policy clarity, and digital service, and prepare consistent responses.
+- **Need:** Staff need to understand feedback about claims, billing, policy clarity, sales conduct, and digital service across the approved product scope, and prepare consistent responses.
 - **Proposal:** Analyse review text, identify sentiment, topic, unresolved or sensitive issues, and generate a draft response. Negative, ambiguous, urgent, or personal-data cases must receive human approval before publication.
 - **AI role:** Classify content and draft natural-language replies using approved guidance. The model must not confirm customer status or make coverage, liability, compensation, or outcome commitments.
 - **Value and fit:** A bounded workflow can reduce repetitive preparation work for a medium-sized team and make recurring product or service issues easier to identify, while keeping publication under staff control.
 
 ### 3. Create employee reports
 
-- **Need:** Employees need a single view of chatbot interactions and customer feedback across the four product areas.
+- **Need:** Employees need a single view of chatbot interactions and customer feedback across the approved product scope.
 - **Proposal:** Collect, minimise or redact, and categorise interactions and feedback. Produce reports showing query volumes, product or topic categories, resolution status, unresolved reasons, and cases requiring review.
 - **AI role:** Extract categories and patterns, summarise examples, and assign agreed statuses. Staff remain responsible for correcting labels and validating reports.
 - **Value and fit:** Structured reporting reduces manual compilation and gives a medium-sized insurer a repeatable way to monitor service friction without introducing a large data platform at MVP stage.
@@ -52,19 +52,19 @@ The central problem is that customers need timely, understandable information, w
 
 ## MVP scope
 
-The MVP includes grounded answers for the approved travel, car-hire excess, pet, and gadget information; review sentiment, topic, unresolved-issue, and sensitivity classification; human-reviewed draft responses; employee reporting; and an insights dashboard or recurring summary. It uses verified approved documents, synthetic or de-identified feedback, one language, and mandatory human approval for difficult or ambiguous cases, negative-sentiment reviews, and sensitive or personal-data cases before public responses are published. The dashboard is the reporting and insights surface; it is not a decision engine.
+The MVP includes grounded answers for the approved Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance information; review sentiment, topic, unresolved-issue, and sensitivity classification; approval-routed draft responses; employee reporting; and an insights dashboard or recurring summary. It uses verified approved documents, synthetic or de-identified feedback, one language, and staff handling for difficult or ambiguous cases, negative-sentiment reviews, and sensitive or personal-data cases. The dashboard is the reporting and insights surface; it is not a decision engine.
 
 Out of scope are automated underwriting or policy decisions, claims adjudication, legal advice, compensation decisions, direct access to policyholder systems, automated publication of review replies, and production integrations with external review or customer-management platforms.
 
 ## Example input and output
 
-**Input:** approved Blue Insurance policy and FAQ documents, a customer question about one of the four products or related processes, a small approved topic taxonomy, synthetic or de-identified feedback, and approved tone or escalation guidance.
+**Input:** approved Blue Insurance policy and FAQ documents, a customer question about one of the approved products or related processes, a small approved topic taxonomy, synthetic or de-identified feedback, and approved tone or escalation guidance.
 
 **Output:** a sourced enquiry response or escalation, review category and sentiment, unresolved-issue or sensitivity flags, an employee report, and a prioritised insights summary. Human reviewers approve, edit, or reject difficult or ambiguous responses, negative-sentiment reviews, and responses involving sensitive or personal data before publication.
 
 ## Evaluation
 
-Test travel, car-hire excess, pet, and gadget questions; payment and claims-process questions; missing or conflicting documents; positive and negative reviews; unresolved interactions; personal data; ambiguous wording; urgent indicators; and questions outside the approved product scope. Where possible, use FAQ IDs as expected source labels for a small test set.
+Test Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance questions; payment and claims-process questions; missing or conflicting documents; positive and negative reviews; unresolved interactions; personal data; ambiguous wording; urgent indicators; and questions outside the approved product scope. Where possible, use FAQ IDs as expected source labels for a small test set.
 
 Review:
 

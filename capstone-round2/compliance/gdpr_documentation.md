@@ -105,7 +105,7 @@ A full DPIA may be required if the production deployment is likely to result in 
 - The system does not access policyholder systems or make coverage, claims, pricing, legal, or compensation decisions.
 - The workflow validates message length and record type and redacts common identifiers before AI processing.
 - Approved documents are separated from customer interaction data and are used as the knowledge source.
-- Staff approval and manual-only publication reduce the effect of incorrect or unsafe outputs.
+- Approval routing for unsafe cases and the prohibition on automated insurance decisions reduce the effect of incorrect or unsafe outputs. Routine informational answers may be returned automatically when they are supported by approved sources and pass the safeguards.
 - The design does not yet establish sufficient retention, rights, transfer, access, or deletion controls for production.
 
 ### Main risks and controls
@@ -114,7 +114,7 @@ A full DPIA may be required if the production deployment is likely to result in 
 |---|---|---|
 | Personal data or sensitive details are sent to an AI provider. | Redaction of common email, phone, and policy/claim ID patterns; redacted text is intended for AI branches. | Use a documented data-classification rule, test redaction against representative cases, minimise prompts, confirm provider data-use terms, and block or route high-risk content where appropriate. |
 | Redaction misses names, addresses, health details, free-text identifiers, or contextual clues. | Pattern-based redaction and sensitivity flags. | Add robust detection and human review, prohibit unnecessary sensitive data, test false negatives, and never describe the result as anonymous without assessment. |
-| A model produces an inaccurate or unfair answer or categorisation. | Approved-source retrieval, structured output, uncertainty handling, approval gating, manual-only publication. | Maintain a labelled evaluation set, monitor error and disparate-impact signals, record reviewer decisions, and provide correction and escalation routes. |
+| A model produces an inaccurate or unfair answer or categorisation. | Approved-source retrieval, structured output, uncertainty handling, approval routing for flagged cases, and no automated insurance decisions. | Maintain a labelled evaluation set, monitor error and disparate-impact signals, record reviewer decisions, and provide correction and escalation routes. |
 | Sentiment or sensitivity flags are treated as a decision about a person. | Flags are intended as descriptive routing signals; the workflow does not make insurance decisions. | Document this limitation in staff guidance, prohibit automated adverse action, and require staff to assess the underlying message. |
 | Sensitive or urgent content is distributed too broadly by email, sheets, traces, or logs. | Urgent alert uses redacted text and sends to a configured staff address. | Use least-privilege groups, encryption, access reviews, short retention, no sensitive content in subject lines, and a documented incident process. |
 | A data subject cannot exercise rights across connected systems. | Record IDs and structured log fields support tracing. | Create a manual rights procedure, system inventory, search/delete capability, identity verification, and processor-assistance commitments. |
@@ -179,7 +179,7 @@ Before processing real customer data:
 4. Implement retention and deletion schedules, including n8n execution data, traces, emails, vectors, and spreadsheets.
 5. Test redaction, access control, prompt data minimisation, incident response, rights fulfilment, and transfer safeguards.
 6. Validate the model and routing behaviour with representative approved test data and human reviewers.
-7. Keep publication manual-only and prohibit automated insurance decisions.
+7. Allow only safeguarded routine informational answers to be returned automatically; keep unclear, uncertain, unresolved, sensitive, and otherwise unsafe cases approval-routed, and prohibit automated insurance decisions.
 
 ## Sources
 

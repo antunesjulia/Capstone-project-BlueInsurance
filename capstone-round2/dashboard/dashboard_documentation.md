@@ -29,9 +29,9 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
     MVP Justification: A 24/7 AI communication assistant closes the after-hours response gap without adding night or weekend staffing costs.
 
-- 54% of total volume (217 of 400 reviews) is immediately automatable: More than half of incoming reviews are positive interactions that only require a standardized Thank You & Loyalty Offer.
+- 54% of total volume (217 of 400 reviews) appears suitable for routine draft handling in this synthetic sample: More than half of the reviews are positive interactions associated with a standardized thank-you draft. This is not a measured automation rate, and any customer-facing response remains subject to the workflow's safeguards and operating policy.
 
-    MVP Justification: Automating routine review responses frees up ~18+ hours of repetitive manual work (out of 69.5 estimated handling hours) so agents can focus on complex cases.
+    MVP Justification: Preparing routine drafts may reduce repetitive staff preparation time (estimated at ~18+ hours out of 69.5 estimated handling hours), subject to review of the actual workflow and staff effort.
 
 - 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%–100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
 
@@ -39,7 +39,7 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
 - 43 repeat customers saw their ratings drop over time: Returning customers account for 67% of all reviews, and a significant share are having worse experiences on follow-up interactions, keeping the overall average rating stuck at 2.98 / 5.0.
 
-    MVP Justification: Proactive AI tracking and faster enquiry resolution help catch recurring friction early, directly reducing churn risk.
+    MVP Justification: Proactive tracking and faster enquiry handling may help staff identify recurring friction earlier; this sample does not measure or prove churn reduction.
 
 Together, these numbers illustrate how an MVP AI assistant could support review prioritisation, draft preparation, and visibility into recurring customer-service themes. They do not prove a 24/7 coverage gap, automation savings, urgency, or business impact.
 

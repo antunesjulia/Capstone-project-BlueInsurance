@@ -2,13 +2,14 @@
 
 ## 1. Purpose
 
-This MVP uses an n8n workflow to support Blue Insurance customer service through three capabilities:
+This MVP uses an n8n workflow to support Blue Insurance customer service through four connected use cases:
 
 1. Answer customer enquiries using approved FAQ and policy content.
 2. Classify customer reviews and prepare staff-facing reply drafts.
-3. Produce a weekly interaction summary with prioritised operational insights.
+3. Produce a weekly interaction summary with counts by topic, status, and unresolved reason.
+4. Generate prioritised operational and knowledge-base insights from the weekly summary.
 
-The workflow is designed as an assistance and triage tool. It does not make coverage, claims, liability, compensation, legal, or customer-status decisions, and it does not publish customer-facing responses automatically.
+The workflow is designed as an approval-routed assistance and triage tool. Routine informational enquiries supported by approved sources may receive an automatic chat answer. Unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases are routed for staff review. The workflow does not make coverage, claims, liability, compensation, legal, or customer-status decisions.
 
 The workflow definition is stored in `MVP_workflow.json` in this folder.
 
@@ -29,7 +30,7 @@ Customer chat -> Validate and redact PII -> Enquiry or review ----------------+
                                               v                                 |
                               Safeguard and escalation evaluation               |
                                               v                                 |
-                              Human approval or staff presentation              |
+                              Approval routing or staff presentation             |
                                               v                                 |
                                   Google Sheets interaction log                |
                                               |
@@ -126,16 +127,12 @@ The draft must not confirm customer status or promise coverage, liability, compe
 - sensitivity flags are present;
 - the response is empty or cannot be parsed reliably.
 
-The node also calculates `is_urgent_escalation`. A case is urgent when it contains a genuine sensitivity flag, or when negative sentiment is combined with an unresolved or escalated outcome. Routine processing flags such as `pii_redacted`, `empty_ai_response`, `parse_error`, and `unstructured_agent_output` do not by themselves make a case urgent.
-
 Responses are assigned to one of two queues:
 
 - `human_approval_required`: staff must review before use.
-- `standard_staff_view`: the result is available to staff, but remains subject to the MVP's manual-publication policy.
+- `standard_staff_view`: the result is available to staff; routine informational enquiry answers may also be returned in chat, while official staff responses and insurance commitments remain controlled.
 
-All intake results are logged before the final chat output is returned. The workflow sets `publication_mode` to `manual_only`; no AI response is automatically published as an official customer-service decision.
-
-For urgent escalations, the `If` branch sends a staff email with the record ID, classification, sensitivity flags, unresolved reason, redacted customer message, draft holding response, and a link to the `Interactions_Log` sheet. The customer receives a priority-escalation holding message. Non-urgent cases requiring approval receive a standard review holding message; cases that do not require approval return the generated answer or draft.
+All intake results are logged before the final chat output is returned. Routine informational answers can be returned in chat, while flagged cases are routed to staff. The workflow sets `publication_mode` to `manual_only` for official staff publication and does not automatically make insurance decisions or commitments.
 
 ## 7. Interaction log
 
@@ -192,7 +189,6 @@ Before activating the workflow:
 6. Upload a supported document and verify it is indexed.
 7. Test a resolved enquiry, an unanswered enquiry, a review, invalid input, PII redaction, and an unsupported document upload.
 8. Review the interaction log and weekly report before using the workflow with real customer data.
-9. Test an urgent or sensitive case and verify that the staff alert email is sent and that the customer receives only the priority holding message.
 
 ## 11. MVP limitations
 
@@ -200,8 +196,7 @@ Before activating the workflow:
 - PII masking is pattern-based and should not be treated as complete data-loss prevention.
 - Retrieval quality depends on the accuracy, completeness, and freshness of approved documents.
 - The weekly report is generated from the interaction log and should be reviewed for parsing or data-quality issues.
-- The urgent escalation notification is an email hand-off to staff, not an integrated case-management or claims-system hand-off.
-- There is no automated claims-system lookup, policy-status lookup, or authenticated customer area in this MVP.
+- There is no automated claims-system lookup, policy-status lookup, authenticated customer area, or automatic case-management hand-off in this MVP.
 - Changes to credentials, document sources, prompts, model settings, or approval rules should be tested before production use.
 
 ## 12. Source of truth

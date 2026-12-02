@@ -60,7 +60,7 @@ The AI capability is grounded language generation, classification, and aggregati
 - `data/Blue Insurance Unified Policy Reference Document.md`: consolidated policy reference for grounding and comparison purposes.
 - `data/insurance_customer_reviews_gemini_enhanced.csv`: synthetic/AI-generated customer-review dataset used for review analysis and dashboard illustration.
 - `n8n/workflow_documentation.md`: design and operating notes for the assistant, feedback, reporting, approval, and insights flows.
-- `n8n/workflow.json`: inactive 22-node n8n workflow implementing the webhook intake, PII redaction, enquiry/review branches, human-review routing, Google Sheets logging, weekly reporting, and LangSmith tracing. It requires configured credentials and a Google Sheets ID before use.
+- `n8n/workflow.json`: inactive 23-node n8n workflow implementing the chat intake, PII redaction, enquiry/review branches, approval routing, Google Sheets logging, weekly reporting, and LangSmith tracing. It requires configured credentials and a Google Sheets ID before use.
 - `dashboard/dashboard_documentation.md`: customer-service and review-insight dashboard documentation, including dataset limitations and interpretation guidance.
 - `dashboard/Blue Insurance — AI Assistant MVP Business Case.twbx`: Tableau workbook containing the dashboard prototype.
 - `dashboard/dashboard-screenshot 2026-11-27.png`: static preview of the dashboard.

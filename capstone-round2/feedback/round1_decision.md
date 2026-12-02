@@ -30,7 +30,7 @@ The Round 1 feedback is being incorporated while keeping the core MVP: a safety-
 ## What remains to be addressed
 
 - Update the dashboard visual labels and remove any leftover citation text from the dashboard documentation.
-- Align the dashboard’s “auto-resolvable” or automation language with the workflow’s manual approval and publication process.
+- Align the dashboard’s automation language with the workflow’s approval-routed design: routine informational chat answers may be automatic, while sensitive, unclear, uncertain, unresolved, or negative review cases require staff handling.
 - Create a small FAQ-ID-based evaluation set.
 - Add token and cost-per-run information to LangSmith traces where supported.
 - Remove or protect any live webhook URL before publication.
