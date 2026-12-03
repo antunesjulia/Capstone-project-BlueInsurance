@@ -9,7 +9,7 @@ This proof of concept (POC) demonstrates an AI-powered customer-assistance workf
 The POC accepts a customer message through the n8n chat trigger and identifies whether it is a policy/FAQ enquiry or a customer review. It then:
 
 - validates and redacts common personal or policy identifiers from the incoming message;
-- retrieves approved policy and FAQ entries from Google Sheets for enquiry responses;
+- retrieves fictional/synthetic approved reference entries from Google Sheets for enquiry responses;
 - uses OpenAI GPT-4o mini to produce a grounded answer for enquiries or classify a review and draft a response;
 - applies safeguards for uncertainty, negative sentiment, unresolved issues, sensitive content, and possible personal data;
 - routes potentially risky responses for staff approval instead of presenting them as ready for publication;
@@ -37,7 +37,7 @@ The workflow contains placeholders such as `YOUR_GOOGLE_SHEET_ID`, `YOUR_OPENAI_
 
 ### Setup steps
 
-1. Create the three Google Sheets tabs and add columns matching the fields configured in the Google Sheets nodes. Populate `Knowledge_Base` with approved demonstration rows containing at least `doc_id`, `topic`, `title`, `content`, and `approved` fields.
+1. Create the three Google Sheets tabs and add columns matching the fields configured in the Google Sheets nodes. Populate `Knowledge_Base` with fictional/synthetic approved reference rows containing at least `doc_id`, `topic`, `title`, `content`, and `approved` fields.
 2. Import `poc_workflow.json` into n8n.
 3. Configure the OpenAI and Google Sheets credentials. Configure LangSmith as well if trace logging is required.
 4. Set the Google Sheets document ID in the knowledge-base reader, interaction-log writer/reader, and weekly-report writer nodes.

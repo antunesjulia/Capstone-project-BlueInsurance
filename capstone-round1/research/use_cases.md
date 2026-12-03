@@ -1,7 +1,8 @@
 # Use Cases
+
 ## Scenario and framing
 
-The project uses publicly available data from the medium-sized insurance company named Blue Insurance as an educational case study. Public policies, FAQs, reviews, and other approved sources may inform the prototype, while synthetic or appropriately de-identified examples may be used for demonstrations. These sources do not establish Blue Insurance's internal operations or needs.
+The project uses Blue Insurance as an educational case study. The retrieval reference documents were generated or synthesized from the public Blue Insurance website, while synthetic or appropriately de-identified review examples support sentiment and theme analysis. The generated reference documents are not official policy wording, and the review examples do not establish Blue Insurance's internal operations or needs.
 
 The central problem is that customers need timely answers, while employees need a consistent way to understand repeated enquiries and feedback. AI assists employees and supports customer self-service; it does not make insurance decisions, resolve claims, publish replies autonomously, or replace qualified staff.
 
@@ -11,7 +12,7 @@ The central problem is that customers need timely answers, while employees need 
 
 ### 1. Customer enquiry assistant: Answer customer enquiries
 - **Need:** Customers need clear answers about insurance products, payments, and claims.
-- **Proposal:** Use retrieval over approved company policy documents and FAQs. The assistant answers in plain language and provides traceability to the relevant source.
+- **Proposal:** Use retrieval over fictional/synthetic approved reference documents. The assistant answers in plain language and provides traceability to the relevant source.
 - **AI role:** Understand the question, retrieve relevant material, and generate a grounded answer. The model must not infer missing policy terms or make case-specific coverage or claims decisions.
 - **Value and fit:** This reduces repetitive document searches and gives customers consistent first-line support while preserving human escalation for ambiguous or personal cases.
 
@@ -33,15 +34,15 @@ The central problem is that customers need timely answers, while employees need 
 - **AI role:** Identify repeated themes and draft prioritized summaries. Findings must show counts and source examples and remain separate from unsupported causality or satisfaction claims.
 - **Value and fit:** Actionable trends can inform FAQ updates, training, process improvements, and escalation changes.
 
-## MVP scope
+## POC scope
 
-The MVP includes enquiry grounding, review sentiment and draft generation, categorized employee reporting, and an insights dashboard or recurring summary. Use publicly available source material where appropriate, verified approved documents, synthetic or de-identified feedback, one language, and mandatory human approval for difficult or ambiguous cases, negative-sentiment reviews, and sensitive or personal-data cases before public responses are published. The dashboard is the reporting and insights surface; it is not a decision engine.
+The POC includes enquiry grounding, review sentiment and draft generation, categorized employee reporting, and an insights dashboard or recurring summary. Use fictional/synthetic approved reference documents and synthetic or de-identified feedback, one language, and human-review routing for difficult or ambiguous cases, negative-sentiment reviews, and sensitive or personal-data cases. The POC produces approval-gated outputs; it does not provide a complete reviewer interface or public publishing workflow. The dashboard is a separate reporting demonstration, not a decision engine.
 
 Out of scope: automated policy decisions, claims adjudication, legal advice, compensation decisions, direct access to policyholder systems, automated publication of review replies, and production integrations with external review or customer-management platforms.
 
 ## Example input and output
 
-**Input:** approved policy and FAQ documents, a customer query, a small approved topic taxonomy, synthetic or de-identified feedback, and approved tone or escalation guidance.
+**Input:** fictional/synthetic approved reference documents, a customer query, a small approved topic taxonomy, synthetic or de-identified feedback, and approved tone or escalation guidance.
 
 **Output:** a sourced enquiry response or escalation, review category and sentiment, unresolved issue or sensitivity flags, an employee report, and a prioritized insights summary. Human reviewers approve, edit, or reject difficult or ambiguous responses, negative-sentiment reviews, and responses involving sensitive or personal data before publication.
 

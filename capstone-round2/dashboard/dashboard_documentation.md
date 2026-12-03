@@ -8,9 +8,9 @@ The dashboard is the employee reporting and insights component of the MVP. It he
 
 The dataset is synthetic reference data generated for the Blue Insurance educational case study. It is used to inform the prototype's policy, FAQ, and review-analysis context, but it is not real customer feedback.
 
-The dashboard uses [Insurance Customer Reviews by Emre Kaan Yilmaz](https://www.kaggle.com/datasets/emrekaany/insurance-customer-reviews-crm-action-plans), packaged in the Tableau workbook as a CSV and extract. It contains 400 reviews dated January 2022–April 2025. Every record has `AIGenerated = True`, so the data is synthetic/AI-generated and is not verified Blue Insurance customer data.
+The dashboard uses [Insurance Customer Reviews by Emre Kaan Yilmaz](https://www.kaggle.com/datasets/emrekaany/insurance-customer-reviews-crm-action-plans), packaged in the Tableau workbook as a CSV and extract. It contains 400 reviews dated January 2022?April 2025. Every record has `AIGenerated = True`, so the data is synthetic/AI-generated and is not verified Blue Insurance customer data.
 
-The dashboard measures describe this sample only. Estimated handling time is based on assumed minutes per generated task, and sentiment, rating changes, and keyword mentions are signals for review—not measured automation, urgency, customer-retention risk, satisfaction, or business performance.
+The dashboard measures describe this sample only. Estimated handling time is based on assumed minutes per generated task, and sentiment, rating changes, and keyword mentions are signals for review?not measured automation, urgency, customer-retention risk, satisfaction, or business performance.
 
 ## Metrics
 
@@ -27,19 +27,19 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
 - 77% of reviews arrive outside standard business hours (including weekends): Customer demand is steady around the clock, with weekends seeing the highest volume.
 
-    MVP Justification: A 24/7 AI communication assistant closes the after-hours response gap without adding night or weekend staffing costs.
+    MVP Justification: The sample could support testing whether an AI-assisted service workflow could help staff prepare or route feedback received outside standard business hours. It does not establish a 24/7 coverage gap, service availability, or staffing-cost saving.
 
 - 54% of total volume (217 of 400 reviews) appears suitable for routine draft handling in this synthetic sample: More than half of the reviews are positive interactions associated with a standardized thank-you draft. This is not a measured automation rate, and any customer-facing response remains subject to the workflow's safeguards and operating policy.
 
-    MVP Justification: Preparing routine drafts may reduce repetitive staff preparation time (estimated at ~18+ hours out of 69.5 estimated handling hours), subject to review of the actual workflow and staff effort.
+    MVP Justification: Preparing routine drafts could support a reduction in repetitive staff preparation time (estimated at ~18+ hours out of 69.5 estimated handling hours), subject to measurement of the actual workflow, review effort, and staff time.
 
-- 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%–100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
+- 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%?100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
 
-    MVP Justification: Automated sentiment and topic triage can flag potentially sensitive or unresolved themes for trained staff review and create structured employee-report fields. Staff, not the dashboard or model, determine urgency and escalation handling.
+    MVP Justification: Sentiment and topic triage could support flagging potentially sensitive or unresolved themes for trained staff review and creating structured employee-report fields. Staff, not the dashboard or model, determine urgency and escalation handling.
 
 - 43 repeat customers saw their ratings drop over time: Returning customers account for 67% of all reviews, and a significant share are having worse experiences on follow-up interactions, keeping the overall average rating stuck at 2.98 / 5.0.
 
-    MVP Justification: Proactive tracking and faster enquiry handling may help staff identify recurring friction earlier; this sample does not measure or prove churn reduction.
+    MVP Justification: Proactive tracking could support earlier identification of recurring friction; this sample does not measure or prove faster handling or churn reduction.
 
 Together, these numbers illustrate how an MVP AI assistant could support review prioritisation, draft preparation, and visibility into recurring customer-service themes. They do not prove a 24/7 coverage gap, automation savings, urgency, or business impact.
 

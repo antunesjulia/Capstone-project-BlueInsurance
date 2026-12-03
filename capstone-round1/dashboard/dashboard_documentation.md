@@ -2,7 +2,9 @@
 
 ## Purpose
 
-The dashboard is the employee reporting and insights component of the MVP. It helps staff review synthetic customer feedback, identify recurring insurance-service themes, and prioritize items for human investigation. It does not make coverage, claims, compensation, retention, or compliance decisions.
+The dashboard is a pre-POC discovery and business-justification study. It uses synthetic customer feedback to explore recurring insurance-service themes and assess whether an AI-assisted customer-service solution was worth prototyping. Its findings informed the Round 1 POC justification and initial scope.
+
+The dashboard is not connected to the n8n workflow and does not display workflow-generated interaction logs, weekly reports, or live operational data. It does not make coverage, claims, compensation, retention, or compliance decisions.
 
 ## Data and limitations
 
@@ -27,21 +29,21 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
 - 77% of reviews arrive outside standard business hours (including weekends): Customer demand is steady around the clock, with weekends seeing the highest volume.
 
-    MVP Justification: A 24/7 AI communication assistant closes the after-hours response gap without adding night or weekend staffing costs.
+    POC implication: A future AI communication assistant could support after-hours information access; this synthetic sample does not prove a coverage gap or staffing savings.
 
 - 54% of total volume (217 of 400 reviews) is immediately automatable: More than half of incoming reviews are positive interactions that only require a standardized Thank You & Loyalty Offer.
 
-    MVP Justification: Automating routine review responses frees up ~18+ hours of repetitive manual work (out of 69.5 estimated handling hours) so agents can focus on complex cases.
+    POC implication: Draft assistance could support future investigation of repetitive work; the estimate does not demonstrate automated publication or actual staff-time savings.
 
 - 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%–100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
 
-    MVP Justification: Automated sentiment and topic triage can flag potentially sensitive or unresolved themes for trained staff review and create structured employee-report fields. Staff, not the dashboard or model, determine urgency and escalation handling.
+    POC implication: Automated sentiment and topic triage could flag potentially sensitive or unresolved themes for trained staff review and create structured employee-report fields. Staff, not the dashboard or model, determine urgency and escalation handling.
 
 - 43 repeat customers saw their ratings drop over time: Returning customers account for 67% of all reviews, and a significant share are having worse experiences on follow-up interactions, keeping the overall average rating stuck at 2.98 / 5.0.
 
-    MVP Justification: Proactive AI tracking and faster enquiry resolution help catch recurring friction early, directly reducing churn risk.
+    POC implication: Structured reporting could support future investigation of recurring friction and retention risk; this dataset does not demonstrate churn reduction.
 
-Together, these numbers illustrate how an MVP AI assistant could support review prioritisation, draft preparation, and visibility into recurring customer-service themes. They do not prove a 24/7 coverage gap, automation savings, urgency, or business impact.
+Together, these numbers illustrate how a future AI assistant could support review prioritisation, draft preparation, and visibility into recurring customer-service themes. They do not prove a 24/7 coverage gap, automation savings, urgency, or business impact.
 
 
-Interpretation note: These insights are based on an AI-generated synthetic dataset and do not represent verified feedback from real Blue Insurance customers. They are used to illustrate the types of patterns, workload, and service challenges that an AI-assisted customer-service MVP could help analyse and manage. The findings support the case for testing the MVP, but real customer data would be required to validate the business impact.
+Interpretation note: These insights are based on an AI-generated synthetic dataset and do not represent verified feedback from real Blue Insurance customers. They are used to illustrate the types of patterns, workload, and service challenges that an AI-assisted POC could help analyse and manage. The findings support further testing, but real customer data would be required to validate the business impact.

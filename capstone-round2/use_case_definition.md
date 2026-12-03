@@ -16,7 +16,7 @@ Blue Insurance is treated as a medium-sized insurance company in this educationa
 
 ### Current state
 
-The current project state is a bounded prototype rather than a production description of Blue Insurance. It uses approved or synthetic case-study material and a small collection of policy and FAQ documents. It does not claim to represent Blue Insurance's actual internal systems, operating volumes, customers, or performance.
+The current project state is a bounded prototype rather than a production description of Blue Insurance. It uses fictional/synthetic approved reference documents and a small collection of case-study policy and FAQ materials. It does not claim to represent Blue Insurance's actual internal systems, operating volumes, customers, or performance.
 
 The prototype assumes that customer-service work includes:
 
@@ -33,7 +33,7 @@ The MVP intentionally avoids direct access to policyholder, claims, payment, or 
 
 The MVP is an AI-powered customer-assistance and service-triage workflow with four connected use cases:
 
-1. **Customer enquiry assistance:** retrieve relevant content from approved FAQ and policy documents and generate a grounded answer or escalation.
+1. **Customer enquiry assistance:** retrieve relevant content from fictional/synthetic approved reference documents and generate a grounded answer or escalation.
 2. **Review and feedback handling:** classify topic, sentiment, unresolved issues, and sensitivity, then prepare a staff-facing draft reply.
 3. **Employee reporting:** log redacted interactions and produce weekly counts by topic, status, and unresolved reason.
 4. **Actionable insights:** summarise recurring themes and suggest evidence-based operational or knowledge-base improvements.
@@ -81,6 +81,7 @@ The MVP does not:
 - provide legal, medical, financial, or emergency advice;
 - publish official AI-generated replies or make insurance commitments automatically, or contact customers outside the defined workflow and staff controls;
 - replace staff judgement about urgency, complaint validity, escalation treatment, or final wording;
+- create service cases, assign follow-up owners, set or monitor SLAs, or track completion of staff actions;
 - use unapproved documents as authoritative policy content;
 - provide unrestricted general-purpose question answering outside the approved insurance scope;
 - integrate with live claims, policy administration, payment, CRM, external review, or case-management platforms;
@@ -105,6 +106,10 @@ The core purpose remains unchanged: use AI to reduce repetitive information work
 
 ## 8. Evidence and evaluation basis
 
-The project is an educational case study using synthetic or de-identified examples and approved reference documents. Evaluation should cover product and process questions, missing or conflicting sources, positive and negative reviews, personal data, ambiguous wording, urgent indicators, unsupported topics, and malformed inputs.
+The project is an educational case study using synthetic or de-identified examples and fictional/synthetic approved reference documents. Evaluation should cover product and process questions, missing or conflicting sources, positive and negative reviews, personal data, ambiguous wording, urgent indicators, unsupported topics, and malformed inputs.
 
 Reviewers should compare outputs with expected FAQ or policy sources, verify that unsafe cases are held, inspect the interaction and weekly report records, and record staff edits or rejection decisions. Any decision to expand beyond the MVP would require representative approved data and review by business, privacy, security, compliance, and operational owners.
+
+## 9. Future-version scope
+
+Future versions may extend the MVP with an authenticated reviewer interface and staff workspace for reviewer queues, source inspection, draft editing, approval or rejection, escalation, case creation, assignment of a responsible owner, SLA setting and monitoring, follow-up status, completion tracking, reviewer decisions, and integration with an approved case-management platform. These capabilities are not part of the current workflow and would require separate evaluation, access controls, service ownership, audit logging, and approval before deployment.

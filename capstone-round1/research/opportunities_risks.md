@@ -1,6 +1,6 @@
 # Opportunities and Risks
 
-This document evaluates the potential value and risks of the bounded insurance-assistance MVP. The opportunities are hypotheses to validate, not promised business outcomes.
+This document evaluates the potential value and risks of the bounded insurance-assistance POC. The opportunities are hypotheses to validate, not promised business outcomes.
 
 ## Opportunities
 
@@ -29,4 +29,4 @@ These are potential benefits to test, not guaranteed outcomes. The prototype doe
 
 ## Responsible-use boundary
 
-The MVP retrieves, categorizes, summarizes, and drafts; it does not determine coverage, adjudicate or resolve claims, provide legal advice, admit liability, promise an outcome, or publish automatically. An authorized person remains accountable for final answers and must approve difficult, ambiguous, negative-sentiment, and sensitive or personal-data review responses before publication.
+The POC retrieves, categorizes, summarizes, and drafts; it does not determine coverage, adjudicate or resolve claims, provide legal advice, admit liability, promise an outcome, or publish automatically. It routes higher-risk items for human handling, but does not include a complete reviewer interface. An authorized person remains accountable for final answers and any later publication.

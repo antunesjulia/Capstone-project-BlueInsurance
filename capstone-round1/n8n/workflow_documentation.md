@@ -1,10 +1,10 @@
 # Workflow Documentation
 
-MVP Prototype Specification (Google Sheets + n8n + OpenAI GPT-4o mini)
+Round 1 POC Specification (Google Sheets + n8n + OpenAI GPT-4o mini)
 
 ## Status and configuration
 
-`workflow.json` is an inactive 23-node n8n MVP prototype. It uses the n8n chat trigger for customer-facing intake, Google Sheets for the approved knowledge base and prototype reporting store, OpenAI GPT-4o mini for generation and classification, and optional LangSmith tracing.
+`workflow.json` is an inactive 23-node n8n POC. It uses the n8n chat trigger for demonstration intake, Google Sheets for the generated reference material derived from the public Blue Insurance website and the prototype reporting store, OpenAI GPT-4o mini for generation and classification, and optional LangSmith tracing. The separate synthetic review dataset is used for review-analysis and dashboard testing.
 
 Before testing, configure the required n8n credentials, replace `YOUR_GOOGLE_SHEET_ID` with the approved Google Sheets document ID, and confirm the sheet names and columns. The exported workflow contains credential references/placeholders, not API keys. Select the real credentials in n8n after import and do not commit populated environment files or exported credentials.
 
@@ -16,6 +16,8 @@ The workflow contains two connected flows:
 
 1. **Chat intake flow (UC1 and UC2):** Receives a chat message, validates and redacts it, classifies it as an enquiry or review, generates a grounded answer or draft, evaluates safeguards, logs the result, and returns an approval-gated chat output.
 2. **Scheduled reporting flow (UC3 and UC4):** Runs on a weekly schedule, reads the interaction log, aggregates the rolling seven-day period, generates employee insights, stores the report, and optionally sends a trace to LangSmith.
+
+The Tableau dashboard in `dashboard/` is separate from these flows. It is a pre-POC discovery study that informed the justification and initial scope for the POC; it is not populated by this workflow.
 
 There is currently no webhook trigger in this export. External API/webhook intake would require an additional trigger and response configuration.
 
@@ -67,7 +69,7 @@ Reports are intended for employee review and prioritization. They are not decisi
 - **Reviews:** Treat sentiment and unresolved labels as descriptive signals. Do not confirm customer status or make coverage, liability, compensation, or outcome commitments.
 - **Insights:** Include exact counts and anonymized record IDs where available. Separate observed patterns from suggested actions and unsupported causal claims.
 - **Publication:** `publication_mode` is `manual_only`. The workflow does not publish public review responses.
-- **Human approval:** The current workflow creates routing fields and an approval-gated response, but it does not provide a complete staff approval interface or write-back process for reviewer decisions.
+- **Human approval:** The POC creates routing fields and an approval-gated response for a human process outside the workflow. It does not provide a complete staff approval interface or write-back process for reviewer decisions.
 
 ## Error handling and limitations
 
@@ -75,7 +77,7 @@ Reports are intended for employee review and prioritization. They are not decisi
 - Malformed model JSON is treated as uncertain and should be routed for human review.
 - The safeguard code relies partly on model-produced flags. It does not independently detect every ambiguous, urgent, legal, medical, claims, or compensation-related case.
 - API and Google Sheets failures require testing of the configured n8n error behavior; they should not be treated as successful processing.
-- The review prompt refers to approved tone guidance, but the current workflow does not retrieve a separate tone-guidance document. Add one before relying on that control operationally.
+- The review prompt uses prompt-defined tone guidance; the POC does not retrieve a separate tone-guidance document. Treat the tone as demonstration guidance rather than a governed operational policy.
 - Simple keyword matching is a prototype retrieval method. It is not equivalent to semantic/vector retrieval and may produce weak or incomplete matches.
 - The weekly schedule and reporting window should be verified in the target n8n environment, including timezone behavior and duplicate-report handling.
 

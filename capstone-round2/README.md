@@ -1,14 +1,14 @@
-# Blue Insurance — AI-Powered Insurance Customer Assistant MVP
+# Blue Insurance ? AI-Powered Insurance Customer Assistant MVP
 
 Round 2 develops a safety-first AI customer-assistance MVP for Blue Insurance, an educational case study of a medium-sized insurer. The project demonstrates how AI can support repetitive customer-service work while keeping insurance decisions, escalation, and publication under human control.
 
-The project uses synthetic, de-identified, or approved reference material. It does not describe Blue Insurance's real internal operations, customers, performance, or production systems.
+The project uses fictional/synthetic approved reference documents and synthetic or de-identified demonstration data. It does not describe Blue Insurance's real internal operations, customers, performance, or production systems.
 
 ## Project objective
 
 The MVP supports four connected use cases:
 
-1. Answer customer enquiries using approved FAQ and policy content.
+1. Answer customer enquiries using fictional/synthetic approved reference documents.
 2. Classify customer reviews and prepare staff-facing draft replies.
 3. Log interactions and create weekly employee reports.
 4. Generate evidence-based operational insights and potential knowledge-base improvements.
@@ -19,10 +19,10 @@ The system is an approval-routed retrieval-augmented generation workflow. Routin
 
 ### Use cases and strategy
 
-- [Use case definition](use_case_definition.md) — business problem, company profile, solution type, stakeholders, success criteria, boundaries, and Round 1 evolution.
-- [Strategic plan](strategic_plan.md) — strategic direction and implementation priorities.
-- [ROI and risk assessment](roi_risk_assessment.md) — expected value, costs, risks, and mitigation.
-- [Round 1 decision](feedback/round1_decision.md) — decisions and adaptations carried into Round 2.
+- [Use case definition](use_case_definition.md) ? business problem, company profile, solution type, stakeholders, success criteria, boundaries, and Round 1 evolution.
+- [Strategic plan](strategic_plan.md) ? strategic direction and implementation priorities.
+- [ROI and risk assessment](roi_risk_assessment.md) ? expected value, costs, risks, and mitigation.
+- [Round 1 decision](feedback/round1_decision.md) ? decisions and adaptations carried into Round 2.
 
 ### Research
 
@@ -41,8 +41,8 @@ The POC uses a simple keyword match against approved Google Sheets knowledge-bas
 
 ### Compliance
 
-- [GDPR documentation](compliance/gdpr_documentation.md) — data flows, processing activities, DPIA summary, data-subject rights, and transfers.
-- [EU AI Act compliance](compliance/eu_ai_act_compliance.md) — risk classification, transparency obligations, conformity assessment approach, and technical documentation outline.
+- [GDPR documentation](compliance/gdpr_documentation.md) ? data flows, processing activities, DPIA summary, data-subject rights, and transfers.
+- [EU AI Act compliance](compliance/eu_ai_act_compliance.md) ? risk classification, transparency obligations, conformity assessment approach, and technical documentation outline.
 
 ### Dashboard
 
@@ -95,15 +95,15 @@ The Round 2 POC and MVP workflow exports and core documentation are present. The
 
 ```text
 capstone-round2/
-├── compliance/    GDPR and EU AI Act documentation
-├── dashboard/     Dashboard documentation, workbook, and screenshots
-├── feedback/      Round 1 decisions and adaptations
-├── mvp/           MVP workflow export and documentation
-├── poc/           POC workflow export and reproduction documentation
-├── research/      Sector, opportunity, and use-case research
-├── use_case_definition.md
-├── strategic_plan.md
-└── roi_risk_assessment.md
++-- compliance/    GDPR and EU AI Act documentation
++-- dashboard/     Dashboard documentation, workbook, and screenshots
++-- feedback/      Round 1 decisions and adaptations
++-- mvp/           MVP workflow export and documentation
++-- poc/           POC workflow export and reproduction documentation
++-- research/      Sector, opportunity, and use-case research
++-- use_case_definition.md
++-- strategic_plan.md
++-- roi_risk_assessment.md
 ```
 
 When the workflow changes, update the relevant documentation and compliance assessment alongside the exported workflow.

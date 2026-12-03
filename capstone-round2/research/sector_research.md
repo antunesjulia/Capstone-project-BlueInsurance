@@ -18,11 +18,11 @@ The sample reflects several stages of the insurance customer journey:
 
 | Insurance theme | Evidence in the sample | Sector relevance |
 |---|---:|---|
-| Claims | 124 reviews mention “claim” | Claims communication is high-impact and often requires specialist handling and status verification. |
-| Coverage and policy understanding | 154 mention “coverage”; 258 mention “policy” | Customers need plain-language explanations, but the assistant must not infer or confirm case-specific coverage. |
-| Premiums and renewals | 86 mention “premium”; 64 mention “renewal” | Pricing and renewal questions can affect retention and fairness perceptions, so explanations must use approved information and avoid unauthorized offers. |
-| Payments and billing | 52 mention “payment”; 25 mention “billing” | Payment support is a suitable information and triage area, but account-specific balances and changes require secure systems or human escalation. |
-| Digital servicing | 47 mention “website” | Customers may need help accessing policy information, documents, or self-service functions; the assistant should not claim that a system action was completed. |
+| Claims | 124 reviews mention ?claim? | Claims communication is high-impact and often requires specialist handling and status verification. |
+| Coverage and policy understanding | 154 mention ?coverage?; 258 mention ?policy? | Customers need plain-language explanations, but the assistant must not infer or confirm case-specific coverage. |
+| Premiums and renewals | 86 mention ?premium?; 64 mention ?renewal? | Pricing and renewal questions can affect retention and fairness perceptions, so explanations must use approved information and avoid unauthorized offers. |
+| Payments and billing | 52 mention ?payment?; 25 mention ?billing? | Payment support is a suitable information and triage area, but account-specific balances and changes require secure systems or human escalation. |
+| Digital servicing | 47 mention ?website? | Customers may need help accessing policy information, documents, or self-service functions; the assistant should not claim that a system action was completed. |
 | Customer sentiment | 215 positive, 47 neutral, and 138 negative reviews | Sentiment can prioritize review handling, but it is not a measure of claim severity, urgency, truth, or regulatory risk. |
 
 The sample contains insurance-product references including auto, home, homeowner, and renters insurance. The current synthetic FAQ and policy files additionally define Small-Business/Business-Liability Insurance and Flood Insurance as a Homeowners add-on. These materials define the current prototype scope; they do not establish a real company's product catalogue.
@@ -39,11 +39,11 @@ The strongest opportunity is an employee-supported information and triage layer 
 
 These uses are appropriate for an MVP because they assist with retrieval, classification, drafting, and reporting while leaving insurance decisions and customer commitments to qualified staff.
 
-## Why AI is suitable—and where it is not
+## Why AI is suitable?and where it is not
 
-Retrieval-grounded generative AI can search approved policy and FAQ material, summarize a customer’s question, classify feedback, identify recurring themes, and draft a response in an approved tone. These capabilities address repetitive language and information-handling work visible in the sample.
+Retrieval-grounded generative AI can search approved policy and FAQ material, summarize a customer?s question, classify feedback, identify recurring themes, and draft a response using prompt-defined tone guidance. These capabilities address repetitive language and information-handling work visible in the sample.
 
-The system must not infer missing policy terms, provide legal or coverage advice, confirm a customer’s status, adjudicate claims, determine liability, approve compensation, change a policy, or publish a response autonomously. Responses involving negative sentiment, claims, sensitive or personal information, ambiguous wording, or possible urgency require human review and escalation. Any production system would also need access controls, redaction, auditability, retention rules, source versioning, and jurisdiction-specific compliance review.
+The system must not infer missing policy terms, provide legal or coverage advice, confirm a customer?s status, adjudicate claims, determine liability, approve compensation, change a policy, or publish a response autonomously. Responses involving negative sentiment, claims, sensitive or personal information, ambiguous wording, or possible urgency require human review and escalation. Any production system would also need access controls, redaction, auditability, retention rules, source versioning, and jurisdiction-specific compliance review.
 
 ## MVP fit
 
