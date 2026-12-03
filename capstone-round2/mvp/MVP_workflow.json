@@ -120,21 +120,21 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "REDACTED_OPENAI_CREDENTIAL_ID",
+          "id": "WtmADYiVdPD9eode",
           "name": "OpenAi JA-API-Key"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const meta = $node['Code: PII Redaction & Validation'].json;\nconst item = $input.first().json || {};\n\nlet rawContent = '';\nif (typeof item.output === 'string') {\n  rawContent = item.output.trim();\n} else if (typeof item.text === 'string') {\n  rawContent = item.text.trim();\n} else if (item.choices?.[0]?.message?.content) {\n  rawContent = item.choices[0].message.content;\n}\n\n// Strip optional ```json markdown fences if returned by the Agent\nrawContent = rawContent.replace(/^```json\\s*/i, '').replace(/```$/i, '').trim();\n\nlet ai = {};\ntry {\n  ai = JSON.parse(rawContent);\n} catch (e) {\n  if (rawContent) {\n    ai = {\n      answer: rawContent,\n      topic: 'general_enquiry',\n      resolution_status: 'escalated',\n      uncertainty_flag: true,\n      sensitivity_flags: ['unstructured_agent_output']\n    };\n  } else {\n    ai = { uncertainty_flag: true, sensitivity_flags: ['parse_error'] };\n  }\n}\n\nconst sensitivityFlags = Array.isArray(ai.sensitivity_flags) ? ai.sensitivity_flags : [];\nif (meta.pii_detected && !sensitivityFlags.includes('pii_redacted')) {\n  sensitivityFlags.push('pii_redacted');\n}\n\nconst draftOrAnswer = String(ai.answer || ai.draft_reply || '').trim();\n\nlet requiresHumanApproval =\n  ai.sentiment === 'negative' ||\n  ai.uncertainty_flag === true ||\n  ai.unresolved_issue === true ||\n  ai.resolution_status === 'escalated' ||\n  sensitivityFlags.length > 0;\n\nif (!draftOrAnswer) {\n  requiresHumanApproval = true;\n  if (!sensitivityFlags.includes('empty_ai_response')) {\n    sensitivityFlags.push('empty_ai_response');\n  }\n}\n\n// Isolate genuine urgent/sensitive escalations from routine unanswered queries or PII redactions\nconst nonUrgentFlags = ['pii_redacted', 'empty_ai_response', 'parse_error', 'unstructured_agent_output'];\nconst urgentSensitivityFlags = sensitivityFlags.filter(flag => !nonUrgentFlags.includes(flag));\n\nconst isUrgentEscalation =\n  urgentSensitivityFlags.length > 0 ||\n  (ai.sentiment === 'negative' && (ai.resolution_status === 'escalated' || ai.unresolved_issue === true));\n\nreturn [{\n  json: {\n    record_id: meta.record_id,\n    record_type: meta.record_type,\n    received_at: meta.received_at,\n    redacted_text: meta.redacted_text,\n    topic: ai.topic || 'unclassified',\n    sentiment: ai.sentiment || '',\n    resolution_status: !draftOrAnswer\n      ? 'escalated'\n      : (ai.resolution_status || (ai.unresolved_issue ? 'unresolved' : 'drafted')),\n    unresolved_reason: ai.unresolved_reason || '',\n    source_refs: Array.isArray(ai.source_refs) ? ai.source_refs.join(', ') : (ai.source_refs || ''),\n    draft_or_answer: draftOrAnswer,\n    sensitivity_flags: sensitivityFlags.join(', '),\n    requires_human_approval: requiresHumanApproval,\n    is_urgent_escalation: isUrgentEscalation,\n    approval_status: requiresHumanApproval ? 'pending_human_review' : 'ready_for_staff',\n    publication_mode: 'manual_only',\n    reviewer_edited_draft: '',\n    reviewer_decision: '',\n    reviewed_at: ''\n  }\n}];"
+        "jsCode": "const meta = $node['Code: PII Redaction & Validation'].json;\nconst item = $input.first().json || {};\n\n// 1. Extract AI text output (from AI Agent or Review HTTP node)\nlet rawContent = '';\nif (meta.record_type === 'enquiry') {\n  const agentOut = $('AI Agent').first().json || {};\n  if (typeof agentOut.output === 'string') {\n    rawContent = agentOut.output.trim();\n  } else if (typeof agentOut.text === 'string') {\n    rawContent = agentOut.text.trim();\n  }\n} else if (item.choices?.[0]?.message?.content) {\n  rawContent = item.choices[0].message.content.trim();\n} else if (typeof item.output === 'string') {\n  rawContent = item.output.trim();\n}\n\nrawContent = rawContent.replace(/^```json\\s*/i, '').replace(/```$/i, '').trim();\n\nlet ai = {};\ntry {\n  ai = JSON.parse(rawContent);\n} catch (e) {\n  if (rawContent) {\n    ai = {\n      answer: rawContent,\n      topic: 'general_enquiry',\n      resolution_status: 'escalated',\n      uncertainty_flag: true,\n      sensitivity_flags: ['unstructured_agent_output']\n    };\n  } else {\n    ai = { uncertainty_flag: true, sensitivity_flags: ['parse_error'] };\n  }\n}\n\n// 2. Calculate tokens and USD costs across branches\nconst PRICING = {\n  'gpt-4o-mini': { inputPer1M: 0.15, outputPer1M: 0.60 },\n  'text-embedding-3-small': { inputPer1M: 0.02, outputPer1M: 0.0 }\n};\n\nlet inputTokens = 0;\nlet outputTokens = 0;\nlet embeddingTokens = 0;\nlet modelName = 'gpt-4o-mini';\nlet tokensEstimated = false;\n\nif (meta.record_type === 'review') {\n  const uc2 = $('HTTP: LLM Classify & Draft Review (UC2)').first().json || {};\n  inputTokens = uc2.usage?.prompt_tokens || 0;\n  outputTokens = uc2.usage?.completion_tokens || 0;\n  modelName = uc2.model || 'gpt-4o-mini';\n} else {\n  // Read exact sub-node token usage from n8n Execution API response\n  const execData = item.data?.resultData?.runData || {};\n  const chatRuns = execData['OpenAI Chat Model1'] || [];\n  const embedRuns = execData['Embeddings OpenAI'] || [];\n\n  for (const run of chatRuns) {\n    const outputs = run?.data?.ai_languageModel?.[0] || [];\n    for (const out of outputs) {\n      const u = out?.json?.tokenUsage || out?.json?.response?.tokenUsage || out?.json?.usage || {};\n      inputTokens += Number(u.promptTokens ?? u.prompt_tokens ?? u.input_tokens ?? 0);\n      outputTokens += Number(u.completionTokens ?? u.completion_tokens ?? u.output_tokens ?? 0);\n    }\n  }\n\n  for (const run of embedRuns) {\n    const outputs = run?.data?.ai_embedding?.[0] || [];\n    for (const out of outputs) {\n      const u = out?.json?.tokenUsage || out?.json?.usage || {};\n      embeddingTokens += Number(u.promptTokens ?? u.prompt_tokens ?? u.totalTokens ?? 0);\n    }\n  }\n\n  // Fallback estimation if Execution API is unavailable or unauthenticated\n  if (inputTokens === 0 && outputTokens === 0) {\n    inputTokens = Math.ceil(((meta.redacted_text || '').length + 2200) / 4);\n    outputTokens = Math.ceil(rawContent.length / 4);\n    embeddingTokens = Math.ceil((meta.redacted_text || '').length / 4);\n    tokensEstimated = true;\n  }\n}\n\nconst chatRates = PRICING[modelName] || PRICING['gpt-4o-mini'];\nconst embedRates = PRICING['text-embedding-3-small'];\n\nconst inputCostUsd = Number((((inputTokens * chatRates.inputPer1M) + (embeddingTokens * embedRates.inputPer1M)) / 1_000_000).toFixed(8));\nconst outputCostUsd = Number(((outputTokens * chatRates.outputPer1M) / 1_000_000).toFixed(8));\nconst totalCostUsd = Number((inputCostUsd + outputCostUsd).toFixed(8));\nconst totalTokens = inputTokens + outputTokens + embeddingTokens;\n\n// 3. Safeguards & escalation logic\nconst sensitivityFlags = Array.isArray(ai.sensitivity_flags) ? ai.sensitivity_flags : [];\nif (meta.pii_detected && !sensitivityFlags.includes('pii_redacted')) {\n  sensitivityFlags.push('pii_redacted');\n}\n\nconst draftOrAnswer = String(ai.answer || ai.draft_reply || '').trim();\n\nlet requiresHumanApproval =\n  ai.sentiment === 'negative' ||\n  ai.uncertainty_flag === true ||\n  ai.unresolved_issue === true ||\n  ai.resolution_status === 'escalated' ||\n  sensitivityFlags.length > 0;\n\nif (!draftOrAnswer) {\n  requiresHumanApproval = true;\n  if (!sensitivityFlags.includes('empty_ai_response')) {\n    sensitivityFlags.push('empty_ai_response');\n  }\n}\n\nconst nonUrgentFlags = ['pii_redacted', 'empty_ai_response', 'parse_error', 'unstructured_agent_output'];\nconst urgentSensitivityFlags = sensitivityFlags.filter(flag => !nonUrgentFlags.includes(flag));\n\nconst isUrgentEscalation =\n  urgentSensitivityFlags.length > 0 ||\n  (ai.sentiment === 'negative' && (ai.resolution_status === 'escalated' || ai.unresolved_issue === true));\n\nreturn [{\n  json: {\n    record_id: meta.record_id,\n    record_type: meta.record_type,\n    received_at: meta.received_at,\n    redacted_text: meta.redacted_text,\n    topic: ai.topic || 'unclassified',\n    sentiment: ai.sentiment || '',\n    resolution_status: !draftOrAnswer\n      ? 'escalated'\n      : (ai.resolution_status || (ai.unresolved_issue ? 'unresolved' : 'drafted')),\n    unresolved_reason: ai.unresolved_reason || '',\n    source_refs: Array.isArray(ai.source_refs) ? ai.source_refs.join(', ') : (ai.source_refs || ''),\n    draft_or_answer: draftOrAnswer,\n    sensitivity_flags: sensitivityFlags.join(', '),\n    requires_human_approval: requiresHumanApproval,\n    is_urgent_escalation: isUrgentEscalation,\n    approval_status: requiresHumanApproval ? 'pending_human_review' : 'ready_for_staff',\n    publication_mode: 'manual_only',\n    reviewer_edited_draft: '',\n    reviewer_decision: '',\n    reviewed_at: '',\n    model_name: modelName,\n    input_tokens: inputTokens + embeddingTokens,\n    output_tokens: outputTokens,\n    total_tokens: totalTokens,\n    input_cost_usd: inputCostUsd,\n    output_cost_usd: outputCostUsd,\n    total_cost_usd: totalCostUsd,\n    tokens_estimated: tokensEstimated\n  }\n}];"
       },
       "id": "607dd2da-582e-46d9-a250-6d8f567bc467",
       "name": "Code: Evaluate Safeguards & Escalation",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -768,
+        -384,
         3760
       ]
     },
@@ -168,7 +168,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        -544,
+        -160,
         3760
       ]
     },
@@ -192,7 +192,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -320,
+        64,
         3648
       ]
     },
@@ -216,7 +216,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -320,
+        64,
         3856
       ]
     },
@@ -225,7 +225,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "REDACTED_GOOGLE_SHEETS_DOCUMENT_ID",
+          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
           "mode": "id"
         },
         "sheetName": {
@@ -429,12 +429,12 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        -80,
+        304,
         3760
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "REDACTED_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "id": "KA4BwsELbz27uBXx",
           "name": "JA-Google Sheets API"
         }
       }
@@ -447,7 +447,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  name: \"blue-insurance-\" + ($('Code: Evaluate Safeguards & Escalation').first().json.record_type || \"unknown\"),\n  run_type: \"chain\",\n  session_name: \"blue-insurance-mvp\",\n  start_time: $('Code: Evaluate Safeguards & Escalation').first().json.received_at || new Date().toISOString(),\n  end_time: new Date().toISOString(),\n  inputs: {\n    record_id: $('Code: Evaluate Safeguards & Escalation').first().json.record_id || \"\",\n    record_type: $('Code: Evaluate Safeguards & Escalation').first().json.record_type || \"\",\n    redacted_text: $('Code: Evaluate Safeguards & Escalation').first().json.redacted_text || \"\"\n  },\n  outputs: {\n    draft_or_answer: $('Code: Evaluate Safeguards & Escalation').first().json.draft_or_answer || \"\",\n    topic: $('Code: Evaluate Safeguards & Escalation').first().json.topic || \"\",\n    sentiment: $('Code: Evaluate Safeguards & Escalation').first().json.sentiment || \"\",\n    resolution_status: $('Code: Evaluate Safeguards & Escalation').first().json.resolution_status || \"\",\n    requires_human_approval: Boolean($('Code: Evaluate Safeguards & Escalation').first().json.requires_human_approval)\n  },\n  extra: {\n    metadata: {\n      source_refs: $('Code: Evaluate Safeguards & Escalation').first().json.source_refs || \"\",\n      sensitivity_flags: $('Code: Evaluate Safeguards & Escalation').first().json.sensitivity_flags || \"\",\n      approval_status: $('Code: Evaluate Safeguards & Escalation').first().json.approval_status || \"\"\n    }\n  },\n  tags: [\n    \"blue-insurance-mvp\",\n    $('Code: Evaluate Safeguards & Escalation').first().json.record_type || \"unknown\"\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  name: \"blue-insurance-\" + ($('Code: Evaluate Safeguards & Escalation').first().json.record_type || \"unknown\"),\n  run_type: \"llm\",\n  session_name: \"blue-insurance-mvp\",\n  start_time: $('Code: Evaluate Safeguards & Escalation').first().json.received_at || new Date().toISOString(),\n  end_time: new Date().toISOString(),\n  inputs: {\n    record_id: $('Code: Evaluate Safeguards & Escalation').first().json.record_id || \"\",\n    record_type: $('Code: Evaluate Safeguards & Escalation').first().json.record_type || \"\",\n    redacted_text: $('Code: Evaluate Safeguards & Escalation').first().json.redacted_text || \"\"\n  },\n  outputs: {\n    draft_or_answer: $('Code: Evaluate Safeguards & Escalation').first().json.draft_or_answer || \"\",\n    topic: $('Code: Evaluate Safeguards & Escalation').first().json.topic || \"\",\n    sentiment: $('Code: Evaluate Safeguards & Escalation').first().json.sentiment || \"\",\n    resolution_status: $('Code: Evaluate Safeguards & Escalation').first().json.resolution_status || \"\",\n    requires_human_approval: Boolean($('Code: Evaluate Safeguards & Escalation').first().json.requires_human_approval),\n    usage_metadata: {\n      input_tokens: $('Code: Evaluate Safeguards & Escalation').first().json.input_tokens || 0,\n      output_tokens: $('Code: Evaluate Safeguards & Escalation').first().json.output_tokens || 0,\n      total_tokens: $('Code: Evaluate Safeguards & Escalation').first().json.total_tokens || 0,\n      input_cost: $('Code: Evaluate Safeguards & Escalation').first().json.input_cost_usd || 0,\n      output_cost: $('Code: Evaluate Safeguards & Escalation').first().json.output_cost_usd || 0,\n      total_cost: $('Code: Evaluate Safeguards & Escalation').first().json.total_cost_usd || 0\n    }\n  },\n  extra: {\n    metadata: {\n      ls_provider: \"openai\",\n      ls_model_name: $('Code: Evaluate Safeguards & Escalation').first().json.model_name || \"gpt-4o-mini\",\n      tokens_estimated: Boolean($('Code: Evaluate Safeguards & Escalation').first().json.tokens_estimated),\n      source_refs: $('Code: Evaluate Safeguards & Escalation').first().json.source_refs || \"\",\n      sensitivity_flags: $('Code: Evaluate Safeguards & Escalation').first().json.sensitivity_flags || \"\",\n      approval_status: $('Code: Evaluate Safeguards & Escalation').first().json.approval_status || \"\"\n    }\n  },\n  tags: [\n    \"blue-insurance-mvp\",\n    $('Code: Evaluate Safeguards & Escalation').first().json.record_type || \"unknown\"\n  ]\n}) }}",
         "options": {
           "response": {
             "response": {
@@ -462,12 +462,12 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        368,
+        752,
         3760
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "REDACTED_LANGSMITH_CREDENTIAL_ID",
+          "id": "cHlR0IdkxtEEgIEy",
           "name": "JA-LangSmit-BlueInsurance"
         }
       },
@@ -488,7 +488,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -2240,
+        -2336,
         4896
       ]
     },
@@ -496,7 +496,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "REDACTED_GOOGLE_SHEETS_DOCUMENT_ID",
+          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
           "mode": "id"
         },
         "sheetName": {
@@ -511,12 +511,12 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        -2000,
+        -2096,
         4896
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "REDACTED_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "id": "KA4BwsELbz27uBXx",
           "name": "JA-Google Sheets API"
         }
       }
@@ -530,7 +530,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1760,
+        -1856,
         4896
       ]
     },
@@ -550,12 +550,12 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -1520,
+        -1616,
         4896
       ],
       "credentials": {
         "openAiApi": {
-          "id": "REDACTED_OPENAI_CREDENTIAL_ID",
+          "id": "WtmADYiVdPD9eode",
           "name": "OpenAi JA-API-Key"
         }
       }
@@ -569,7 +569,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1280,
+        -1376,
         4896
       ]
     },
@@ -578,7 +578,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "REDACTED_GOOGLE_SHEETS_DOCUMENT_ID",
+          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
           "mode": "id"
         },
         "sheetName": {
@@ -665,12 +665,12 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        -1040,
+        -1136,
         4896
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "REDACTED_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "id": "KA4BwsELbz27uBXx",
           "name": "JA-Google Sheets API"
         }
       }
@@ -683,7 +683,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  name: \"blue-insurance-weekly-insights\",\n  run_type: \"chain\",\n  session_name: \"blue-insurance-mvp\",\n  start_time: $('Code: Format Weekly Report Row').item.json.report_generated_at || new Date().toISOString(),\n  end_time: new Date().toISOString(),\n  inputs: {\n    total_interactions: $('Code: Format Weekly Report Row').item.json.total_interactions || 0,\n    volumes_by_topic: $('Code: Format Weekly Report Row').item.json.volumes_by_topic || \"{}\",\n    volumes_by_status: $('Code: Format Weekly Report Row').item.json.volumes_by_status || \"{}\"\n  },\n  outputs: {\n    executive_summary: $('Code: Format Weekly Report Row').item.json.executive_summary || \"\",\n    prioritized_themes: $('Code: Format Weekly Report Row').item.json.prioritized_themes || \"[]\"\n  },\n  tags: [\"blue-insurance-mvp\", \"weekly-insights\"]\n}) }}",
+        "jsonBody": "=={{ (() => {\n  const llm = $('HTTP: LLM Actionable Insights (UC4)').first().json || {};\n  const row = $('Code: Format Weekly Report Row').item.json || {};\n  const inTok = llm.usage?.prompt_tokens || 0;\n  const outTok = llm.usage?.completion_tokens || 0;\n  const totTok = llm.usage?.total_tokens || (inTok + outTok);\n  const inCost = Number(((inTok * 0.15) / 1000000).toFixed(8));\n  const outCost = Number(((outTok * 0.60) / 1000000).toFixed(8));\n\n  return JSON.stringify({\n    name: \"blue-insurance-weekly-insights\",\n    run_type: \"llm\",\n    session_name: \"blue-insurance-mvp\",\n    start_time: row.report_generated_at || new Date().toISOString(),\n    end_time: new Date().toISOString(),\n    inputs: {\n      total_interactions: row.total_interactions || 0,\n      volumes_by_topic: row.volumes_by_topic || \"{}\",\n      volumes_by_status: row.volumes_by_status || \"{}\"\n    },\n    outputs: {\n      executive_summary: row.executive_summary || \"\",\n      prioritized_themes: row.prioritized_themes || \"[]\",\n      usage_metadata: {\n        input_tokens: inTok,\n        output_tokens: outTok,\n        total_tokens: totTok,\n        input_cost: inCost,\n        output_cost: outCost,\n        total_cost: Number((inCost + outCost).toFixed(8))\n      }\n    },\n    extra: {\n      metadata: {\n        ls_provider: \"openai\",\n        ls_model_name: llm.model || \"gpt-4o-mini\"\n      }\n    },\n    tags: [\"blue-insurance-mvp\", \"weekly-insights\"]\n  });\n})() }}",
         "options": {}
       },
       "id": "dfb587a5-d272-4c29-b807-4720ee7f9601",
@@ -691,12 +691,12 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -800,
+        -896,
         4896
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "REDACTED_LANGSMITH_CREDENTIAL_ID",
+          "id": "cHlR0IdkxtEEgIEy",
           "name": "JA-LangSmit-BlueInsurance"
         }
       },
@@ -719,7 +719,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        576,
+        960,
         3760
       ],
       "id": "a3db824f-6c4f-4584-8340-91280514b175",
@@ -730,7 +730,7 @@
         "mode": "insert",
         "pineconeIndex": {
           "__rl": true,
-          "value": "REDACTED_PINECONE_INDEX",
+          "value": "blue-insurance-faq-policy",
           "mode": "name"
         },
         "options": {
@@ -747,7 +747,7 @@
       ],
       "credentials": {
         "pineconeApi": {
-          "id": "REDACTED_PINECONE_CREDENTIAL_ID",
+          "id": "ESpdjEmKI8zIy4dn",
           "name": "JA-PineconeApi"
         }
       }
@@ -762,12 +762,12 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1,
       "position": [
-        -1200,
-        2944
+        -1360,
+        3040
       ],
       "credentials": {
         "openAiApi": {
-          "id": "REDACTED_OPENAI_CREDENTIAL_ID",
+          "id": "WtmADYiVdPD9eode",
           "name": "OpenAi JA-API-Key"
         }
       }
@@ -803,8 +803,8 @@
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1,
       "position": [
-        -976,
-        2944
+        -1216,
+        2992
       ]
     },
     {
@@ -818,8 +818,8 @@
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "typeVersion": 1,
       "position": [
-        -608,
-        3072
+        -1024,
+        3168
       ]
     },
     {
@@ -834,7 +834,7 @@
         "triggerOn": "specificFolder",
         "folderToWatch": {
           "__rl": true,
-          "value": "REDACTED_GOOGLE_DRIVE_FOLDER_ID",
+          "value": "1fRHzIiZLYRpraRdWgCjHK1WDgCMGX0Lp",
           "mode": "id"
         },
         "event": "fileCreated",
@@ -850,7 +850,7 @@
       ],
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "REDACTED_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "id": "PREt058bnr2gbjCA",
           "name": "JA-Google DriveAPI"
         }
       }
@@ -881,7 +881,7 @@
       ],
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "REDACTED_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "id": "PREt058bnr2gbjCA",
           "name": "JA-Google DriveAPI"
         }
       }
@@ -889,8 +889,12 @@
     {
       "parameters": {
         "public": true,
-        "initialMessages": "Hi there! 👋\nMy name is Blue. How can I assist you today?",
-        "options": {}
+        "initialMessages": "Please select your request:",
+        "options": {
+          "showWelcomeScreen": true,
+          "subtitle": "How can I assist you today? We're here to help you 24/7.",
+          "title": "Hi there! I'm Blue.👋"
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
@@ -900,7 +904,7 @@
       ],
       "id": "fe477f31-7c7e-434d-a7f4-d82d914f7a5a",
       "name": "When chat message received",
-      "webhookId": "REDACTED_CHAT_WEBHOOK_ID"
+      "webhookId": "d7effb2e-ef75-44a0-9bed-3338024899b3"
     },
     {
       "parameters": {
@@ -944,7 +948,7 @@
       "name": "OpenAI Chat Model1",
       "credentials": {
         "openAiApi": {
-          "id": "REDACTED_OPENAI_CREDENTIAL_ID",
+          "id": "WtmADYiVdPD9eode",
           "name": "OpenAi JA-API-Key"
         }
       }
@@ -955,9 +959,9 @@
         "toolDescription": "Search approved Blue Insurance FAQ and Policy documents in Pinecone for coverage rules, exclusions, claims steps, billing, and FAQs.",
         "pineconeIndex": {
           "__rl": true,
-          "value": "REDACTED_PINECONE_INDEX",
+          "value": "blue-insurance-faq-policy",
           "mode": "list",
-          "cachedResultName": "REDACTED_PINECONE_INDEX"
+          "cachedResultName": "blue-insurance-faq-policy"
         },
         "options": {
           "pineconeNamespace": "approved-docs"
@@ -973,7 +977,7 @@
       "name": "Pinecone Vector Store",
       "credentials": {
         "pineconeApi": {
-          "id": "REDACTED_PINECONE_CREDENTIAL_ID",
+          "id": "ESpdjEmKI8zIy4dn",
           "name": "JA-PineconeApi"
         }
       }
@@ -985,14 +989,14 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [
-        -192,
-        4368
+        -432,
+        4336
       ],
       "id": "eff270f2-6e25-4e42-924d-801a32c9879d",
       "name": "Embeddings OpenAI",
       "credentials": {
         "openAiApi": {
-          "id": "REDACTED_OPENAI_CREDENTIAL_ID",
+          "id": "WtmADYiVdPD9eode",
           "name": "OpenAi JA-API-Key"
         }
       }
@@ -1082,11 +1086,13 @@
     },
     {
       "parameters": {
-        "sendTo": "REDACTED_STAFF_EMAIL",
+        "sendTo": "antunesjulia02@gmail.com",
         "subject": "=Invalid Document Uploaded to Approved Docs: {{ $json.name || 'Unnamed File' }}",
         "emailType": "text",
         "message": "=Hello Team,\n\nA file was uploaded to the Blue Insurance Approved Docs folder in Google Drive, but it could not be added to the chatbot knowledge base because the file format is not supported.\n\nFile Details:\n- File Name: {{ $json.name || 'Unknown' }}\n- File Type (MIME): {{ $json.mimeType || 'Unknown' }}\n- File ID: {{ $json.id || 'Unknown' }}\n- Google Drive Link: {{ $json.webViewLink || 'Not available' }}\n\nSupported formats: PDF (.pdf), Plain Text (.txt), Markdown (.md), Google Docs, and Word (.docx).",
-        "options": {}
+        "options": {
+          "senderName": "Blue Assistant – Error Alerts"
+        }
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
@@ -1096,11 +1102,11 @@
       ],
       "id": "32ee043e-1c91-40db-bf5b-a5bb79345914",
       "name": "Gmail: Alert Staff - Invalid Document",
-      "webhookId": "REDACTED_INVALID_DOCUMENT_WEBHOOK_ID",
+      "webhookId": "bc6cbe23-ecca-47f2-a42a-5bafa48a5125",
       "retryOnFail": false,
       "credentials": {
         "gmailOAuth2": {
-          "id": "REDACTED_GMAIL_CREDENTIAL_ID",
+          "id": "xZgcnRlYQ8ce6ucO",
           "name": "JA-GmailAPI"
         }
       }
@@ -1146,7 +1152,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        112,
+        496,
         3616
       ],
       "id": "b2e20307-19e3-4fdf-98a0-890fcd166091",
@@ -1154,10 +1160,10 @@
     },
     {
       "parameters": {
-        "sendTo": "REDACTED_STAFF_EMAIL",
+        "sendTo": "antunesjulia02@gmail.com",
         "subject": "=URGENT Escalation [{{ $('Code: Evaluate Safeguards & Escalation').item.json.record_id }}] - {{ $('Code: Evaluate Safeguards & Escalation').item.json.topic }}",
         "emailType": "text",
-        "message": "=Hello Team,\n\nAn urgent/sensitive customer interaction has been flagged and held for immediate review in Interactions_Log.\n\nCASE DETAILS\n- Record ID: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_id }}\n- Type: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_type }}\n- Received At: {{ $('Code: Evaluate Safeguards & Escalation').item.json.received_at ? DateTime.fromISO($('Code: Evaluate Safeguards & Escalation').item.json.received_at).toUTC().toFormat('dd MMM yyyy, HH:mm') + ' UTC' : 'N/A' }}\n- Topic: {{ $('Code: Evaluate Safeguards & Escalation').item.json.topic }}\n- Sentiment: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sentiment }}\n- Sensitivity Flags: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sensitivity_flags || 'None' }}\n- Unresolved Reason: {{ $('Code: Evaluate Safeguards & Escalation').item.json.unresolved_reason || 'N/A' }}\n\nREDACTED CUSTOMER MESSAGE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.redacted_text }}\"\n\nAI DRAFTED HOLDING RESPONSE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.draft_or_answer }}\"\n\nReview in Google Sheets:\nhttps://docs.google.com/spreadsheets/d/REDACTED_GOOGLE_SHEETS_DOCUMENT_ID/edit",
+        "message": "=Hello Team,\n\nAn urgent/sensitive customer interaction has been flagged and held for immediate review in Interactions_Log.\n\nCASE DETAILS\n- Record ID: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_id }}\n- Type: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_type }}\n- Received At: {{ $('Code: Evaluate Safeguards & Escalation').item.json.received_at ? DateTime.fromISO($('Code: Evaluate Safeguards & Escalation').item.json.received_at).toUTC().toFormat('dd MMM yyyy, HH:mm') + ' UTC' : 'N/A' }}\n- Topic: {{ $('Code: Evaluate Safeguards & Escalation').item.json.topic }}\n- Sentiment: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sentiment }}\n- Sensitivity Flags: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sensitivity_flags || 'None' }}\n- Unresolved Reason: {{ $('Code: Evaluate Safeguards & Escalation').item.json.unresolved_reason || 'N/A' }}\n\nREDACTED CUSTOMER MESSAGE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.redacted_text }}\"\n\nAI DRAFTED HOLDING RESPONSE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.draft_or_answer }}\"\n\nReview in Google Sheets:\nhttps://docs.google.com/spreadsheets/d/1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg/edit",
         "options": {
           "senderName": "Blue Assistant – Urgent Alerts"
         }
@@ -1165,16 +1171,67 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        336,
+        720,
         3520
       ],
       "id": "22a8ce28-6407-4cf6-b8a2-f45d29b85871",
       "name": "Send a message",
-      "webhookId": "REDACTED_URGENT_ALERT_WEBHOOK_ID",
+      "webhookId": "001938c5-55bd-427b-8f24-deacf086943e",
       "credentials": {
         "gmailOAuth2": {
-          "id": "REDACTED_GMAIL_CREDENTIAL_ID",
+          "id": "xZgcnRlYQ8ce6ucO",
           "name": "JA-GmailAPI"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://ac-ft-26-10-05.n8n.irn.hk//api/v1/executions/{{ $execution.id }}?includeData=true\n\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -848,
+        3744
+      ],
+      "id": "e0d9dfcd-2592-453f-a840-36553a8dd48c",
+      "name": "HTTP: Fetch Agent Execution Tokens",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "4uk6OYm5m6aobXHc",
+          "name": "JA-n8nAPI"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://eu.api.smith.langchain.com/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  const doc = $('Google Drive: Watch Approved Docs Folder').item.json || {};\n  const estTokens = Math.max(1, Math.ceil(Number(doc.size || 2000) / 4));\n  const cost = Number(((estTokens * 0.02) / 1000000).toFixed(8));\n\n  return JSON.stringify({\n    name: \"blue-insurance-doc-embedding\",\n    run_type: \"llm\",\n    session_name: \"blue-insurance-mvp\",\n    start_time: new Date().toISOString(),\n    end_time: new Date().toISOString(),\n    inputs: { doc_id: doc.id || \"\", title: doc.name || \"\" },\n    outputs: {\n      status: \"indexed\",\n      usage_metadata: {\n        input_tokens: estTokens,\n        output_tokens: 0,\n        total_tokens: estTokens,\n        input_cost: cost,\n        output_cost: 0,\n        total_cost: cost\n      }\n    },\n    extra: {\n      metadata: {\n        ls_provider: \"openai\",\n        ls_model_name: \"text-embedding-3-small\",\n        tokens_estimated: true\n      }\n    },\n    tags: [\"blue-insurance-mvp\", \"kb-ingestion\"]\n  });\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        2720
+      ],
+      "id": "303594f1-6be1-4be3-89f6-aedc65614281",
+      "name": "HTTP: Log Trace to LangSmith (Doc Embedding)",
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cHlR0IdkxtEEgIEy",
+          "name": "JA-LangSmit-BlueInsurance"
         }
       },
       "onError": "continueRegularOutput"
@@ -1449,14 +1506,14 @@
       "main": [
         [
           {
-            "node": "Code: Evaluate Safeguards & Escalation",
+            "node": "HTTP: Fetch Agent Execution Tokens",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Code: Evaluate Safeguards & Escalation",
+            "node": "HTTP: Fetch Agent Execution Tokens",
             "type": "main",
             "index": 0
           }
@@ -1553,19 +1610,44 @@
           }
         ]
       ]
+    },
+    "Store in Pinecone": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Log Trace to LangSmith (Doc Embedding)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Fetch Agent Execution Tokens": {
+      "main": [
+        [
+          {
+            "node": "Code: Evaluate Safeguards & Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "REDACTED_WORKFLOW_VERSION_ID",
+  "versionId": "b637fb37-c852-43cc-92a4-679bf82dfb9b",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "REDACTED_N8N_INSTANCE_ID"
+    "instanceId": "49b42c0051ee1c04693c425c4d57eeb1072531f55d1515f0d9aeb5a5977f030a"
   },
-  "id": "REDACTED_WORKFLOW_ID",
+  "id": "BwWnWYEFvGOstqcF",
   "tags": []
 }
