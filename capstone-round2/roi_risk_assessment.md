@@ -112,7 +112,24 @@ Break-even will be later if interaction volume, routine-task share, or time rele
 | Vendor, integration, or service failure | Workflow interruption, missing logs, or unreviewed outputs. | Test failure paths, maintain staff fallback procedures, monitor executions, and avoid dependencies on live core systems in the MVP. | Establish support, backup, access, and incident arrangements before production. |
 | Business case overstates savings | Investment is approved on theoretical rather than realised benefits. | Label all figures as assumptions, run a baseline, track time and quality measures, and review the model at pilot gates. | Use measured evidence for scale/no-scale decisions. |
 
-## 9. Recommendation and decision gates
+## 9. Risk matrix
+
+Scores use a five-point scale: **Likelihood** and **Impact** are each rated from 1 (low) to 5 (high). The **risk score** is `Likelihood × Impact`; scores of 15–25 are high priority, 8–14 are medium priority, and 1–7 are lower priority. Ratings are qualitative pilot-planning judgements and should be revised using testing and operational evidence.
+
+| Category | Risk | Likelihood (1–5) | Impact (1–5) | Risk score | Mitigation |
+|---|---|---:|---:|---:|---|
+| Regulatory | The assistant provides or appears to provide an automated coverage, claims, pricing, liability, compensation, or customer-status decision. | 2 | 5 | **10** | Keep those decisions out of scope; require human review and publication control; test boundary cases; treat any boundary breach as a release-blocking defect. |
+| Regulatory | Personal data is processed without complete retention, rights, processor, transfer, or transparency controls. | 3 | 5 | **15** | Use synthetic or de-identified data during the MVP; complete the DPIA, privacy notice, processor review, transfer assessment, access controls, retention schedule, and deletion procedures before live use. |
+| Technical | Retrieval returns incomplete, outdated, or conflicting approved content, resulting in an unsupported answer. | 3 | 5 | **15** | Govern the approved-document folder, validate and version sources, require source references, detect uncertainty or conflict, maintain a labelled evaluation set, and route failures to staff. |
+| Technical | Workflow, vendor, credential, or integration failure causes missing logs, unavailable responses, or unreviewed outputs. | 3 | 4 | **12** | Monitor executions, test failure paths, restrict credentials, maintain backups and a staff fallback process, and avoid dependencies on live core systems during the MVP. |
+| Ethical | Sentiment, topic, or sensitivity labels are treated as facts about a customer or lead to unfair prioritisation. | 3 | 4 | **12** | Present labels as descriptive routing signals only; require staff to inspect the underlying message; test false positives and false negatives; prohibit adverse automated action. |
+| Ethical | PII redaction misses names, addresses, health details, or contextual identifiers before external processing. | 3 | 5 | **15** | Minimise input, extend and test detection against representative cases, block or escalate high-risk content, restrict trace and email access, and never describe pattern-based redaction as anonymisation. |
+| Operational | Human-review volume exceeds available staff capacity, creating queues and weakening the expected ROI. | 3 | 4 | **12** | Measure review duration, edits, rejection, and escalation rates; assign queue ownership and service thresholds; staff the pilot appropriately; retain a stop or rollback procedure. |
+| Operational | Approved knowledge becomes stale, causing consistent but incorrect answers. | 3 | 4 | **12** | Assign knowledge owners, monitor document freshness, use controlled ingestion and versioning, and suspend routine answers when source currency cannot be demonstrated. |
+
+The highest-priority risks in this initial assessment are incomplete privacy and regulatory controls, unsupported retrieval output, and missed personal data. These should be addressed before any move from synthetic or de-identified pilot data to real customer information.
+
+## 10. Recommendation and decision gates
 
 Proceed only as a controlled pilot with synthetic, de-identified, or otherwise approved data. Before expanding beyond the MVP, require:
 
