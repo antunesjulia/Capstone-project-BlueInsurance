@@ -14,10 +14,10 @@
 
 ## Phone Hours & Support Lines
 
-* **Personal Lines — Sales & Policy Service** *(Auto, Home, Renters, Flood)*: Monday–Friday, 8:00 AM – 8:00 PM; Saturday, 9:00 AM – 4:00 PM (Closed Sunday)
-* **Small-Business Specialist Desk:** Monday–Friday, 8:00 AM – 6:00 PM (Closed Saturday–Sunday)
+* **Personal Lines — Sales & Policy Service** *(Auto, Home, Renters, Flood)*: Monday–Friday, 8:00 AM–8:00 PM; Saturday, 9:00 AM–4:00 PM (Closed Sunday)
+* **Small-Business Specialist Desk:** Monday–Friday, 8:00 AM–6:00 PM (Closed Saturday–Sunday)
 * **Claims Intake & Emergency Dispatch** *(Auto roadside, urgent home/flood mitigation)*: **24/7**, including public holidays
-* **Claims Adjuster Follow-Ups:** Monday–Friday, 8:30 AM – 5:30 PM
+* **Claims Adjuster Follow-Ups:** Monday–Friday, 8:30 AM–5:30 PM
 
 ---
 

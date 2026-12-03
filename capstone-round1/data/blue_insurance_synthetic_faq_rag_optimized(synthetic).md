@@ -58,9 +58,9 @@
 - **Topic:** How to make a claim
 - **Source Section:** POL-AUT-3.2
 
-**Question:** I had an unusual car accident and am not sure if my specific situation is covered under Blue Insurance Auto / Car Insurance—what should I do?
+**Question:** I had an unusual car accident and am not sure if my specific situation is covered under Blue Insurance Auto / Car Insurance? What should I do?
 
-**Answer:** Because every auto accident involves unique circumstances, please contact our claims team, a person will decide. Our Claims Intake team is available 24/7 to take your details, and a claims adjuster can review your case during follow-up hours (Monday–Friday, 8:30 AM – 5:30 PM).
+**Answer:** Because every auto accident involves unique circumstances, please contact our claims team, a person will decide. Our Claims Intake team is available 24/7 to take your details, and a claims adjuster can review your case during follow-up hours (Monday–Friday, 8:30 AM–5:30 PM).
 
 ---
 
@@ -96,7 +96,7 @@
 
 **Question:** Can I get a discount on my Blue Insurance Auto / Car Insurance premium?
 
-**Answer:** Yes, Blue Insurance offers a 10% bundling discount on your combined annual premium if you combine your Auto / Car Insurance with a Blue Insurance Homeowners or Renters policy. To apply this discount or ask about your payments, call Personal Lines — Sales & Policy Service Monday–Friday (8:00 AM – 8:00 PM) or Saturday (9:00 AM – 4:00 PM).
+**Answer:** Yes, Blue Insurance offers a 10% bundling discount on your combined annual premium if you combine your Auto / Car Insurance with a Blue Insurance Homeowners or Renters policy. To apply this discount or ask about your payments, call Personal Lines — Sales & Policy Service Monday–Friday (8:00 AM–8:00 PM) or Saturday (9:00 AM–4:00 PM).
 
 ---
 
@@ -156,9 +156,9 @@
 - **Topic:** How to make a claim
 - **Source Section:** POL-HOM-3.2
 
-**Question:** My home was damaged in a storm just as my Blue Insurance Homeowners / Home Insurance policy started, and I am unsure if my situation qualifies—who decides?
+**Question:** My home was damaged in a storm just as my Blue Insurance Homeowners / Home Insurance policy started, and I am unsure if my situation qualifies? Who decides?
 
-**Answer:** If you are unsure whether your specific home damage is covered under your Homeowners policy terms, please contact our claims team, a person will decide. You can reach Claims Intake 24/7 to open a report, and an adjuster will review your claim during regular follow-up hours (Monday–Friday, 8:30 AM – 5:30 PM).
+**Answer:** If you are unsure whether your specific home damage is covered under your Homeowners policy terms, please contact our claims team, a person will decide. You can reach Claims Intake 24/7 to open a report, and an adjuster will review your claim during regular follow-up hours (Monday–Friday, 8:30 AM–5:30 PM).
 
 ---
 
@@ -194,7 +194,7 @@
 
 **Question:** How can I save on my Blue Insurance Homeowners / Home Insurance payments?
 
-**Answer:** You can reduce your combined annual premium by 10% by bundling your Homeowners / Home Insurance policy with Blue Insurance Auto Insurance. For billing questions or to set up a bundle, call Personal Lines — Sales & Policy Service Monday–Friday (8:00 AM – 8:00 PM) or Saturday (9:00 AM – 4:00 PM).
+**Answer:** You can reduce your combined annual premium by 10% by bundling your Homeowners / Home Insurance policy with Blue Insurance Auto Insurance. For billing questions or to set up a bundle, call Personal Lines — Sales & Policy Service Monday–Friday (8:00 AM–8:00 PM) or Saturday (9:00 AM–4:00 PM).
 
 ---
 
@@ -352,9 +352,9 @@
 - **Topic:** How to make a claim
 - **Source Section:** POL-SMB-3.2
 
-**Question:** A complex incident occurred at my business and I do not know if it is covered under Blue Insurance Small-Business / Business-Liability Insurance—how can I find out?
+**Question:** A complex incident occurred at my business and I do not know if it is covered under Blue Insurance Small-Business / Business-Liability Insurance? How can I find out?
 
-**Answer:** Because business liability and property incidents can be complex, please contact our claims team, a person will decide. You can submit the initial details 24/7 via Claims Intake, and a claims adjuster will evaluate the situation during follow-up hours (Monday–Friday, 8:30 AM – 5:30 PM).
+**Answer:** Because business liability and property incidents can be complex, please contact our claims team, a person will decide. You can submit the initial details 24/7 via Claims Intake, and a claims adjuster will evaluate the situation during follow-up hours (Monday–Friday, 8:30 AM–5:30 PM).
 
 ---
 
@@ -450,7 +450,7 @@
 - **Topic:** How to make a claim
 - **Source Section:** POL-FLD-3.2
 
-**Question:** Water entered my home and I am not sure if it counts as a Blue Insurance Flood Insurance claim or a standard homeowners water-damage claim—what should I do?
+**Question:** Water entered my home and I am not sure if it counts as a Blue Insurance Flood Insurance claim or a standard homeowners water-damage claim? What should I do?
 
 **Answer:** Determining whether water damage falls under your Flood Insurance add-on or your Homeowners policy depends on the exact circumstances, so please contact our claims team, a person will decide. Call Claims Intake 24/7 to report the damage, and an adjuster will review it Monday–Friday between 8:30 AM and 5:30 PM.
 

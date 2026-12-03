@@ -4,7 +4,7 @@
 
 This MVP uses an n8n workflow to support Blue Insurance customer service through four connected use cases:
 
-1. Answer customer enquiries using approved FAQ and policy content.
+1. Answer customer enquiries using fictional/synthetic approved reference documents.
 2. Classify customer reviews and prepare staff-facing reply drafts.
 3. Produce a weekly interaction summary with counts by topic, status, and unresolved reason.
 4. Generate prioritised operational and knowledge-base insights from the weekly summary.
@@ -44,7 +44,7 @@ Customer chat -> Validate and redact PII -> Enquiry or review ----------------+
 | Component | Role |
 |---|---|
 | n8n | Orchestrates triggers, branching, AI calls, storage, and logging. |
-| Google Drive | Source for approved FAQ and policy documents. |
+| Google Drive | Source for fictional/synthetic approved reference documents used by the prototype. |
 | OpenAI embeddings | Converts approved documents and queries into vectors. |
 | Pinecone | Stores and retrieves approved knowledge in the configured `approved-docs` namespace and index. |
 | OpenAI `gpt-4o-mini` | Answers enquiries, drafts review replies, and generates weekly insights. |
@@ -67,7 +67,7 @@ The ingestion branch keeps the retrieval knowledge base aligned with the approve
 6. `Text Splitter` creates chunks of 800 characters with 120 characters of overlap.
 7. OpenAI embeddings are generated and the chunks are stored in Pinecone.
 
-Only content placed in the approved document folder should be treated as authoritative chatbot knowledge.
+Only fictional/synthetic approved reference documents placed in the approved document folder should be treated as authoritative prototype knowledge.
 
 ## 5. Workflow B: customer intake
 
@@ -99,7 +99,7 @@ For enquiry processing, the workflow attempts to retrieve exact token usage from
 
 Enquiries are sent to the Pinecone-backed AI Agent. The agent must:
 
-- search approved FAQ and policy content before answering;
+- search fictional/synthetic approved reference documents before answering;
 - answer only from retrieved approved content;
 - provide source references when available;
 - classify the result as `resolved`, `out_of_scope`, or `escalated`;
@@ -120,6 +120,8 @@ Reviews are sent to the OpenAI review-classification branch. The model returns a
 
 The draft must not confirm customer status or promise coverage, liability, compensation, or an outcome.
 
+The review tone is currently defined by instructions in the model prompt: warm, clear, courteous, and empathetic, with a reassuring escalation message where appropriate. The MVP does not retrieve or enforce a separate approved tone-guidance document; a governed tone resource can be added in a future version.
+
 ## 6. Safeguards and approval routing
 
 `Code: Evaluate Safeguards & Escalation` normalises the AI output and applies approval rules. Human approval is required when any of the following is true:
@@ -136,6 +138,8 @@ Responses are assigned to one of two queues:
 - `standard_staff_view`: the result is available to staff; routine informational enquiry answers may also be returned in chat, while official staff responses and insurance commitments remain controlled.
 
 All intake results are logged before the final chat output is returned. Routine informational answers can be returned in chat, while flagged cases are routed to staff. The workflow sets `publication_mode` to `manual_only` for official staff publication and does not automatically make insurance decisions or commitments.
+
+The current MVP does not create a service case, assign an owner, set or monitor a service-level agreement (SLA), or track completion of staff follow-up. These capabilities should be added in a future product version before the workflow is presented as a complete case-management or follow-up solution.
 
 ## 7. Interaction log
 
@@ -199,14 +203,29 @@ Before activating the workflow:
 
 - Responses are drafts or staff-facing outputs; the workflow does not replace an insurance professional.
 - PII masking is pattern-based and should not be treated as complete data-loss prevention.
-- Retrieval quality depends on the accuracy, completeness, and freshness of approved documents.
+- Retrieval quality depends on the accuracy, completeness, and freshness of the fictional/synthetic approved reference documents.
 - The weekly report is generated from the interaction log and should be reviewed for parsing or data-quality issues.
 - The exported chat trigger is public and does not by itself document authentication, rate limiting, abuse prevention, or a customer-facing privacy notice.
 - Token and cost telemetry may be estimated when the n8n Execution API cannot be queried; estimated values should not be treated as exact provider billing data.
 - There is no automated claims-system lookup, policy-status lookup, authenticated customer area, or automatic case-management hand-off in this MVP.
+- There is no case creation, owner assignment, SLA management, follow-up status, or completion tracking. These are future-version capabilities; the current workflow only records the interaction and routes flagged items for staff attention.
 - Changes to credentials, document sources, prompts, model settings, or approval rules should be tested before production use.
 
-## 12. Source of truth
+## 12. Future-version scope
+
+The following capabilities are intentionally excluded from the current MVP and should be considered for a future product version:
+
+- dedicated authenticated reviewer interface with reviewer queues, source inspection, draft editing, approval or rejection, and escalation actions;
+- service-case creation and case history;
+- assignment of a responsible staff owner;
+- SLA definition, monitoring, and breach alerts;
+- follow-up status and completion tracking;
+- reviewer approval, rejection, editing, and escalation write-back;
+- integration with an approved case-management or customer-service platform.
+
+Before introduction, these capabilities require their own workflow design, access controls, service ownership, audit trail, evaluation, retention rules, and operational approval.
+
+## 13. Source of truth
 
 This documentation describes the workflow currently defined in:
 

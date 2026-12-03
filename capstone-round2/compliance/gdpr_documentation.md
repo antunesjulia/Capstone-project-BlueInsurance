@@ -1,4 +1,4 @@
-# GDPR Documentation — Blue Insurance AI Assistant MVP
+# GDPR Documentation ? Blue Insurance AI Assistant MVP
 
 ## Status and scope
 
@@ -62,7 +62,7 @@ Urgent case -> Gmail staff alert containing redacted case details
 - Customer-submitted free text, which may contain contact details, policy or claim identifiers, complaint details, or other personal information volunteered by the customer.
 - Derived metadata: record ID, record type, timestamp, topic, sentiment, resolution status, unresolved reason, sensitivity flags, approval status, queue, and reviewer fields.
 - Redacted text used for AI processing and logging.
-- Approved FAQ and policy content, which should not contain unnecessary personal data.
+- Fictional/synthetic approved reference documents, which should not contain unnecessary personal data.
 - Operational report data: counts, topics, statuses, unresolved reasons, and sample record IDs.
 - Technical and audit data held by n8n or connected services, including execution records and trace metadata, subject to their configuration.
 
@@ -76,7 +76,7 @@ The following is a provisional register. The Blue Insurance controller must conf
 |---|---|---|---|---|
 | Receive and validate an enquiry or review | Handle a customer request; validate record type and message length; generate a record ID and timestamp. | Usually Art. 6(1)(b) where necessary to respond to a customer request, or Art. 6(1)(f) for a documented customer-service and safety interest. The controller must decide case by case. | Only for the time needed to route and record the interaction; exact period is not configured in the MVP. | Blue Insurance service staff; n8n host. |
 | Redact and minimise customer text | Remove detected email addresses, phone numbers, and policy/claim ID patterns before AI processing. | Same primary basis as the underlying customer-service activity; not a replacement for a lawful basis. | Temporary processing data should be deleted as soon as the next workflow step succeeds; configure n8n execution-data deletion. | n8n; authorised workflow administrators. |
-| Answer an insurance enquiry | Retrieve approved FAQ/policy content and produce a sourced answer or escalation. | Usually Art. 6(1)(b) for a requested service response or Art. 6(1)(f) for first-line service support, subject to the controller's assessment and transparency notice. | Redacted input, answer, source references, and review status only for the approved service-record period. | OpenAI, Pinecone, n8n, authorised Blue Insurance staff. |
+| Answer an insurance enquiry | Retrieve fictional/synthetic approved reference content and produce a sourced answer or escalation. | Usually Art. 6(1)(b) for a requested service response or Art. 6(1)(f) for first-line service support, subject to the controller's assessment and transparency notice. | Redacted input, answer, source references, and review status only for the approved service-record period. | OpenAI, Pinecone, n8n, authorised Blue Insurance staff. |
 | Classify reviews and draft replies | Identify topic, sentiment, unresolved issues, sensitivity flags, and prepare a staff draft. | Usually Art. 6(1)(f) for feedback handling and service improvement, unless another documented basis applies. Do not rely on sentiment as a decision about a person. | Retain only as long as needed for review, response, complaint handling, and defensible service reporting. Set an approved limit. | OpenAI, n8n, Google Sheets, authorised staff. |
 | Hold and escalate sensitive cases | Route uncertain, negative, unresolved, or sensitive outputs for human review; send an urgent staff alert where configured. | Underlying service/complaint-handling basis; any special-category data requires an additional Art. 9 condition and safeguards. | Urgent alerts and copied message content should have a short, explicit retention and deletion rule. | Authorised Blue Insurance staff, Gmail, n8n, Google Sheets. |
 | Store the interaction log | Maintain a controlled operational record of redacted interaction text, classifications, approvals, and review decisions. | Art. 6(1)(f) may be appropriate for service governance and audit, or Art. 6(1)(c) where a specific legal obligation applies; controller must document the choice. | The MVP has no deletion workflow. Define separate periods for active review, complaint/legal hold, and aggregated reporting, then enforce them. | Google Sheets, n8n, authorised staff and administrators. |
@@ -104,7 +104,7 @@ A full DPIA may be required if the production deployment is likely to result in 
 - The purpose is limited to first-line information support, feedback triage, staff drafting, and aggregate service improvement.
 - The system does not access policyholder systems or make coverage, claims, pricing, legal, or compensation decisions.
 - The workflow validates message length and record type and redacts common identifiers before AI processing.
-- Approved documents are separated from customer interaction data and are used as the knowledge source.
+- Fictional/synthetic approved reference documents are separated from customer interaction data and are used as the knowledge source.
 - Approval routing for unsafe cases and the prohibition on automated insurance decisions reduce the effect of incorrect or unsafe outputs. Routine informational answers may be returned automatically when they are supported by approved sources and pass the safeguards.
 - The design does not yet establish sufficient retention, rights, transfer, access, or deletion controls for production.
 
@@ -183,7 +183,7 @@ Before processing real customer data:
 
 ## Sources
 
-- [Regulation (EU) 2016/679 — GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)
+- [Regulation (EU) 2016/679 ? GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)
 - [EDPB guidance on DPIAs and high-risk processing](https://www.edpb.europa.eu/documents/guideline/data-protection-impact-assessments-high-risk-processing_en)
 - [EDPB guidance on international transfers](https://www.edpb.europa.eu/system/files/documents/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf)
 - [EDPB information on Standard Contractual Clauses](https://www.edpb.europa.eu/registers/registers-consistency-and-accountability-tools/standard-contractual-clauses-and_en)

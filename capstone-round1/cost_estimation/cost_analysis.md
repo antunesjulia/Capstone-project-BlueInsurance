@@ -2,11 +2,11 @@
 
 ## Estimate status
 
-This is a planning estimate for the educational MVP prototype. It is intended to support scope and resourcing decisions, not to serve as a vendor quote or production implementation budget.
+This is a planning estimate for the educational Round 1 POC. It is intended to support scope and resourcing decisions, not to serve as a vendor quote or production implementation budget.
 
 ## Estimate basis
 
-The estimate assumes one person working with approved public or synthetic policy and FAQ documents, synthetic or de-identified feedback, one language, OpenAI GPT-4o mini as the selected model, an n8n workflow, Google Sheets for prototype storage, a manual approval step, and a dashboard or recurring report. It covers the current MVP capabilities: grounded enquiry answering, review classification and draft generation, PII redaction, human-review routing, weekly reporting, and actionable-insight generation.
+The estimate assumes one person working with fictional/synthetic approved reference documents, synthetic or de-identified feedback, one language, OpenAI GPT-4o mini as the selected model, an n8n workflow, Google Sheets for prototype storage, human-review routing, and a separate dashboard or recurring report. It covers the current POC capabilities: grounded enquiry answering, review classification and draft generation, PII redaction, weekly reporting, and actionable-insight generation.
 
 It excludes production connections to policy, claims, customer-management, or review-platform systems. It also excludes production-grade security architecture, formal compliance assessment, procurement, change management, and ongoing operational support.
 
@@ -39,7 +39,7 @@ The estimated one-time labour range is therefore **€2,500–€3,600**, before
 
 ## Prototype versus company rollout
 
-The estimate above covers a **seven-day educational prototype** built by one person with synthetic or de-identified data, approved documents, no core-system integration, and a manual approval process. It should not be presented as the time or cost required to introduce the assistant into a company.
+The estimate above covers a **seven-day educational prototype** built by one person with synthetic or de-identified data, fictional/synthetic approved reference documents, no core-system integration, and a manual approval process. It should not be presented as the time or cost required to introduce the assistant into a company.
 
 A company pilot would require additional work across business ownership, information security, privacy, compliance, service operations, knowledge-base governance, integration, testing, training, and change management. An indicative planning range is **30-50 implementation days (240-400 hours)**, equivalent to **EUR 12,000-20,000** at the same illustrative day rate. This is a pilot-planning range, not a production quote, and excludes internal staff time, procurement, tax, vendor subscriptions, and major policy or claims-system integration.
 
