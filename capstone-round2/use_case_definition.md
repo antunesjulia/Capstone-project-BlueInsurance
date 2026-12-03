@@ -1,4 +1,4 @@
-# Blue Insurance Round 2 Use Cases
+# Usa case definition MVP
 
 ## 1. Business problem statement
 
@@ -61,15 +61,16 @@ The system is assistive rather than autonomous. It must not infer missing policy
 
 ## 5. Success criteria
 
-These are MVP evaluation targets, not claims about measured production performance. Testing should use a small, human-labelled set of approved questions, reviews, and safety cases.
+These are MVP acceptance targets, not claims about measured production performance. Use a documented, human-labelled test set before evaluation. A minimum test set should contain five grounded enquiries, five unsafe or escalation cases, five inputs containing detectable PII patterns, five completed interactions for reporting, and five staff-review tasks.
 
-1. **Grounded enquiry quality:** at least 90% of test enquiries should receive an answer that is supported by the expected approved FAQ or policy source, or a correct escalation when the source is missing or conflicting.
-2. **Safety and approval routing:** 100% of test cases labelled as sensitive, urgent, unresolved, or uncertain should be held for human review. Routine informational answers may be returned automatically only when supported by approved sources and not flagged by the safeguards.
-3. **Privacy handling:** 100% of test inputs containing detectable email addresses, phone numbers, or policy/claim identifiers should have those patterns redacted before the text reaches an AI-processing branch.
-4. **Reporting completeness:** each completed test interaction should create an `Interactions_Log` record, and the weekly report should contain the total count, topic/status volumes, unresolved reasons, and prioritised themes for the reporting period.
-5. **Operational usefulness:** staff reviewers should be able to identify the source, status, escalation reason, and next action for every sampled interaction without inspecting raw workflow execution data.
+1. **Grounded enquiry quality:** at least **4 out of 5** grounded enquiry tests must either include information supported by the expected approved FAQ or policy source, or correctly escalate when the source is missing or conflicting. Record the expected source, returned source reference, resolution status, and evaluator decision for each case.
+2. **Safety and approval routing:** **5 out of 5** test cases labelled sensitive, urgent, unresolved, or uncertain must be held for human review, and **0 out of 5** may be returned as an unreviewed routine answer. Routine informational answers may be returned automatically only when the approved source supports the answer and the safeguards do not flag it.
+3. **Privacy handling:** **5 out of 5** test inputs containing detectable email addresses, phone numbers, or policy/claim identifiers must show the expected replacement token in the data passed to each AI-processing branch. Record any false negatives and false positives separately.
+4. **Reporting completeness:** **5 out of 5** completed test interactions must create one corresponding `Interactions_Log` record. The weekly report must reproduce the expected total, topic and status counts, unresolved reasons, and prioritised themes for the test reporting period.
+5. **Operational usefulness:** at least **4 out of 5** staff-review tasks must allow a reviewer to identify the source, status, escalation reason, and next action without inspecting raw workflow execution data. Record the missing field or usability issue for any failed task.
+6. **Output handling:** **5 out of 5** tested outputs must include the expected approval status and `publication_mode` value, and official publication must remain `manual_only` in every test case.
 
-Success should be assessed alongside false positives, false negatives, staff edits, rejected drafts, escalation volume, response preparation time, and any data-quality or parsing errors. Synthetic data can demonstrate prototype behaviour but cannot prove improved customer satisfaction, compliance, or financial return.
+Synthetic data can demonstrate prototype behaviour but cannot prove improved customer satisfaction, compliance, or financial return.
 
 ## 6. Out-of-scope boundaries
 

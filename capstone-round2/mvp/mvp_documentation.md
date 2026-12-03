@@ -50,9 +50,10 @@ Customer chat -> Validate and redact PII -> Enquiry or review ----------------+
 | OpenAI `gpt-4o-mini` | Answers enquiries, drafts review replies, and generates weekly insights. |
 | Google Sheets | Stores interaction records and weekly reports. |
 | LangSmith | Receives trace records for intake and weekly insight runs. |
-| Gmail | Alerts staff when an unsupported document is uploaded. |
+| Gmail | Alerts staff when an unsupported document is uploaded or an interaction is classified as urgent. |
+| n8n Execution API | Retrieves agent execution data for token and model-cost telemetry; the workflow falls back to estimated tokens when execution data is unavailable. |
 
-Credentials are configured in n8n and are intentionally not documented here.
+Credentials are configured in n8n and are intentionally not documented here. The shareable workflow export contains `REPLACE_WITH_...` placeholders for credentials, resource IDs, the alert recipient, the n8n host, and other environment-specific values. Although the exported JSON records the workflow as active, it should be treated as inactive until those placeholders, access controls, and test cases are completed.
 
 ## 4. Workflow A: approved-document ingestion
 
@@ -72,7 +73,7 @@ Only content placed in the approved document folder should be treated as authori
 
 ### 5.1 Input
 
-The chat trigger accepts a customer message. The workflow also supports a `record_type` field:
+The `When chat message received` trigger is exported as public and accepts a customer message. A deployment must apply the intended n8n access controls, rate limits, and privacy notice before it is exposed to real users. The workflow also supports a `record_type` field:
 
 - `enquiry` (default): a question about an insurance product, policy, billing, claims, exclusions, or a related topic.
 - `review`: customer feedback or a review requiring classification and a draft response.
@@ -91,6 +92,8 @@ Text must contain between 5 and 4,000 characters. Invalid input is stopped and a
 - records whether PII was detected.
 
 The redacted text, rather than the original text, is passed to the AI processing branches.
+
+For enquiry processing, the workflow attempts to retrieve exact token usage from the n8n Execution API. If that call is unavailable or unauthenticated, it estimates token usage from text length and marks `tokens_estimated` as true. This telemetry is for planning and monitoring and is not a billing statement.
 
 ### 5.3 Enquiries
 
@@ -182,13 +185,15 @@ The final output is approval-gated and includes the generated answer or draft to
 Before activating the workflow:
 
 1. Import the JSON workflow into the target n8n instance.
-2. Configure the OpenAI, Pinecone, Google Drive, Google Sheets, Gmail, and LangSmith credentials in n8n.
-3. Confirm the approved-document folder contains only authoritative documents.
-4. Confirm the Pinecone index and `approved-docs` namespace are available.
-5. Confirm the Google Sheets document contains `Interactions_Log` and `Weekly_Reports` tabs with the expected columns.
-6. Upload a supported document and verify it is indexed.
-7. Test a resolved enquiry, an unanswered enquiry, a review, invalid input, PII redaction, and an unsupported document upload.
-8. Review the interaction log and weekly report before using the workflow with real customer data.
+2. Replace every `REPLACE_WITH_...` value with an approved environment-specific credential, resource ID, host, webhook, index, or alert recipient. Do not commit those values to the repository.
+3. Configure the OpenAI, Pinecone, Google Drive, Google Sheets, Gmail, LangSmith, and n8n API credentials in n8n.
+4. Confirm the approved-document folder contains only authoritative documents.
+5. Confirm the Pinecone index and `approved-docs` namespace are available.
+6. Confirm the Google Sheets document contains `Interactions_Log` and `Weekly_Reports` tabs with the expected columns.
+7. Configure access controls before enabling the public chat trigger.
+8. Upload a supported document and verify it is indexed.
+9. Test a resolved enquiry, an unanswered enquiry, a review, invalid input, PII redaction, an unsupported document upload, an urgent escalation, and unavailable Execution API telemetry.
+10. Review the interaction log and weekly report before using the workflow with real customer data.
 
 ## 11. MVP limitations
 
@@ -196,6 +201,8 @@ Before activating the workflow:
 - PII masking is pattern-based and should not be treated as complete data-loss prevention.
 - Retrieval quality depends on the accuracy, completeness, and freshness of approved documents.
 - The weekly report is generated from the interaction log and should be reviewed for parsing or data-quality issues.
+- The exported chat trigger is public and does not by itself document authentication, rate limiting, abuse prevention, or a customer-facing privacy notice.
+- Token and cost telemetry may be estimated when the n8n Execution API cannot be queried; estimated values should not be treated as exact provider billing data.
 - There is no automated claims-system lookup, policy-status lookup, authenticated customer area, or automatic case-management hand-off in this MVP.
 - Changes to credentials, document sources, prompts, model settings, or approval rules should be tested before production use.
 
