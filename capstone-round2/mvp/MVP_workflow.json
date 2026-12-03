@@ -120,8 +120,8 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "WtmADYiVdPD9eode",
-          "name": "OpenAi JA-API-Key"
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI credential (configure in n8n)"
         }
       }
     },
@@ -225,7 +225,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
+          "value": "REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -434,8 +434,8 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "KA4BwsELbz27uBXx",
-          "name": "JA-Google Sheets API"
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets credential (configure in n8n)"
         }
       }
     },
@@ -467,8 +467,8 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "cHlR0IdkxtEEgIEy",
-          "name": "JA-LangSmit-BlueInsurance"
+          "id": "REPLACE_WITH_LANGSMITH_CREDENTIAL_ID",
+          "name": "LangSmith credential (configure in n8n)"
         }
       },
       "onError": "continueRegularOutput"
@@ -496,7 +496,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
+          "value": "REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -516,8 +516,8 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "KA4BwsELbz27uBXx",
-          "name": "JA-Google Sheets API"
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets credential (configure in n8n)"
         }
       }
     },
@@ -555,8 +555,8 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "WtmADYiVdPD9eode",
-          "name": "OpenAi JA-API-Key"
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI credential (configure in n8n)"
         }
       }
     },
@@ -578,7 +578,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
+          "value": "REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID",
           "mode": "id"
         },
         "sheetName": {
@@ -670,8 +670,8 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "KA4BwsELbz27uBXx",
-          "name": "JA-Google Sheets API"
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets credential (configure in n8n)"
         }
       }
     },
@@ -696,8 +696,8 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "cHlR0IdkxtEEgIEy",
-          "name": "JA-LangSmit-BlueInsurance"
+          "id": "REPLACE_WITH_LANGSMITH_CREDENTIAL_ID",
+          "name": "LangSmith credential (configure in n8n)"
         }
       },
       "onError": "continueRegularOutput"
@@ -730,7 +730,7 @@
         "mode": "insert",
         "pineconeIndex": {
           "__rl": true,
-          "value": "blue-insurance-faq-policy",
+          "value": "REPLACE_WITH_PINECONE_INDEX_NAME",
           "mode": "name"
         },
         "options": {
@@ -747,8 +747,8 @@
       ],
       "credentials": {
         "pineconeApi": {
-          "id": "ESpdjEmKI8zIy4dn",
-          "name": "JA-PineconeApi"
+          "id": "REPLACE_WITH_PINECONE_CREDENTIAL_ID",
+          "name": "Pinecone credential (configure in n8n)"
         }
       }
     },
@@ -767,8 +767,8 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "WtmADYiVdPD9eode",
-          "name": "OpenAi JA-API-Key"
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI credential (configure in n8n)"
         }
       }
     },
@@ -834,7 +834,7 @@
         "triggerOn": "specificFolder",
         "folderToWatch": {
           "__rl": true,
-          "value": "1fRHzIiZLYRpraRdWgCjHK1WDgCMGX0Lp",
+          "value": "REPLACE_WITH_GOOGLE_DRIVE_APPROVED_FOLDER_ID",
           "mode": "id"
         },
         "event": "fileCreated",
@@ -850,8 +850,8 @@
       ],
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "PREt058bnr2gbjCA",
-          "name": "JA-Google DriveAPI"
+          "id": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive credential (configure in n8n)"
         }
       }
     },
@@ -881,8 +881,8 @@
       ],
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "PREt058bnr2gbjCA",
-          "name": "JA-Google DriveAPI"
+          "id": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive credential (configure in n8n)"
         }
       }
     },
@@ -904,7 +904,7 @@
       ],
       "id": "fe477f31-7c7e-434d-a7f4-d82d914f7a5a",
       "name": "When chat message received",
-      "webhookId": "d7effb2e-ef75-44a0-9bed-3338024899b3"
+      "webhookId": "REPLACE_WITH_N8N_CHAT_WEBHOOK_ID"
     },
     {
       "parameters": {
@@ -948,8 +948,8 @@
       "name": "OpenAI Chat Model1",
       "credentials": {
         "openAiApi": {
-          "id": "WtmADYiVdPD9eode",
-          "name": "OpenAi JA-API-Key"
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI credential (configure in n8n)"
         }
       }
     },
@@ -959,9 +959,9 @@
         "toolDescription": "Search approved Blue Insurance FAQ and Policy documents in Pinecone for coverage rules, exclusions, claims steps, billing, and FAQs.",
         "pineconeIndex": {
           "__rl": true,
-          "value": "blue-insurance-faq-policy",
+          "value": "REPLACE_WITH_PINECONE_INDEX_NAME",
           "mode": "list",
-          "cachedResultName": "blue-insurance-faq-policy"
+          "cachedResultName": "REPLACE_WITH_PINECONE_INDEX_NAME"
         },
         "options": {
           "pineconeNamespace": "approved-docs"
@@ -977,8 +977,8 @@
       "name": "Pinecone Vector Store",
       "credentials": {
         "pineconeApi": {
-          "id": "ESpdjEmKI8zIy4dn",
-          "name": "JA-PineconeApi"
+          "id": "REPLACE_WITH_PINECONE_CREDENTIAL_ID",
+          "name": "Pinecone credential (configure in n8n)"
         }
       }
     },
@@ -996,8 +996,8 @@
       "name": "Embeddings OpenAI",
       "credentials": {
         "openAiApi": {
-          "id": "WtmADYiVdPD9eode",
-          "name": "OpenAi JA-API-Key"
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI credential (configure in n8n)"
         }
       }
     },
@@ -1086,7 +1086,7 @@
     },
     {
       "parameters": {
-        "sendTo": "antunesjulia02@gmail.com",
+        "sendTo": "REPLACE_WITH_APPROVED_ALERT_RECIPIENT",
         "subject": "=Invalid Document Uploaded to Approved Docs: {{ $json.name || 'Unnamed File' }}",
         "emailType": "text",
         "message": "=Hello Team,\n\nA file was uploaded to the Blue Insurance Approved Docs folder in Google Drive, but it could not be added to the chatbot knowledge base because the file format is not supported.\n\nFile Details:\n- File Name: {{ $json.name || 'Unknown' }}\n- File Type (MIME): {{ $json.mimeType || 'Unknown' }}\n- File ID: {{ $json.id || 'Unknown' }}\n- Google Drive Link: {{ $json.webViewLink || 'Not available' }}\n\nSupported formats: PDF (.pdf), Plain Text (.txt), Markdown (.md), Google Docs, and Word (.docx).",
@@ -1106,8 +1106,8 @@
       "retryOnFail": false,
       "credentials": {
         "gmailOAuth2": {
-          "id": "xZgcnRlYQ8ce6ucO",
-          "name": "JA-GmailAPI"
+          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail credential (configure in n8n)"
         }
       }
     },
@@ -1160,10 +1160,10 @@
     },
     {
       "parameters": {
-        "sendTo": "antunesjulia02@gmail.com",
+        "sendTo": "REPLACE_WITH_APPROVED_ALERT_RECIPIENT",
         "subject": "=URGENT Escalation [{{ $('Code: Evaluate Safeguards & Escalation').item.json.record_id }}] - {{ $('Code: Evaluate Safeguards & Escalation').item.json.topic }}",
         "emailType": "text",
-        "message": "=Hello Team,\n\nAn urgent/sensitive customer interaction has been flagged and held for immediate review in Interactions_Log.\n\nCASE DETAILS\n- Record ID: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_id }}\n- Type: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_type }}\n- Received At: {{ $('Code: Evaluate Safeguards & Escalation').item.json.received_at ? DateTime.fromISO($('Code: Evaluate Safeguards & Escalation').item.json.received_at).toUTC().toFormat('dd MMM yyyy, HH:mm') + ' UTC' : 'N/A' }}\n- Topic: {{ $('Code: Evaluate Safeguards & Escalation').item.json.topic }}\n- Sentiment: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sentiment }}\n- Sensitivity Flags: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sensitivity_flags || 'None' }}\n- Unresolved Reason: {{ $('Code: Evaluate Safeguards & Escalation').item.json.unresolved_reason || 'N/A' }}\n\nREDACTED CUSTOMER MESSAGE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.redacted_text }}\"\n\nAI DRAFTED HOLDING RESPONSE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.draft_or_answer }}\"\n\nReview in Google Sheets:\nhttps://docs.google.com/spreadsheets/d/1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg/edit",
+        "message": "=Hello Team,\n\nAn urgent/sensitive customer interaction has been flagged and held for immediate review in Interactions_Log.\n\nCASE DETAILS\n- Record ID: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_id }}\n- Type: {{ $('Code: Evaluate Safeguards & Escalation').item.json.record_type }}\n- Received At: {{ $('Code: Evaluate Safeguards & Escalation').item.json.received_at ? DateTime.fromISO($('Code: Evaluate Safeguards & Escalation').item.json.received_at).toUTC().toFormat('dd MMM yyyy, HH:mm') + ' UTC' : 'N/A' }}\n- Topic: {{ $('Code: Evaluate Safeguards & Escalation').item.json.topic }}\n- Sentiment: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sentiment }}\n- Sensitivity Flags: {{ $('Code: Evaluate Safeguards & Escalation').item.json.sensitivity_flags || 'None' }}\n- Unresolved Reason: {{ $('Code: Evaluate Safeguards & Escalation').item.json.unresolved_reason || 'N/A' }}\n\nREDACTED CUSTOMER MESSAGE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.redacted_text }}\"\n\nAI DRAFTED HOLDING RESPONSE\n\"{{ $('Code: Evaluate Safeguards & Escalation').item.json.draft_or_answer }}\"\n\nReview in Google Sheets:\nhttps://docs.google.com/spreadsheets/d/REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID/edit",
         "options": {
           "senderName": "Blue Assistant – Urgent Alerts"
         }
@@ -1179,15 +1179,15 @@
       "webhookId": "001938c5-55bd-427b-8f24-deacf086943e",
       "credentials": {
         "gmailOAuth2": {
-          "id": "xZgcnRlYQ8ce6ucO",
-          "name": "JA-GmailAPI"
+          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail credential (configure in n8n)"
         }
       },
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "url": "=https://ac-ft-26-10-05.n8n.irn.hk//api/v1/executions/{{ $execution.id }}?includeData=true\n\n",
+        "url": "=https://REPLACE_WITH_N8N_HOST/api/v1/executions/{{ $execution.id }}?includeData=true",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -1202,8 +1202,8 @@
       "name": "HTTP: Fetch Agent Execution Tokens",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "4uk6OYm5m6aobXHc",
-          "name": "JA-n8nAPI"
+          "id": "REPLACE_WITH_N8N_API_CREDENTIAL_ID",
+          "name": "n8n API credential (configure in n8n)"
         }
       },
       "onError": "continueRegularOutput"
@@ -1230,8 +1230,8 @@
       "executeOnce": true,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "cHlR0IdkxtEEgIEy",
-          "name": "JA-LangSmit-BlueInsurance"
+          "id": "REPLACE_WITH_LANGSMITH_CREDENTIAL_ID",
+          "name": "LangSmith credential (configure in n8n)"
         }
       },
       "onError": "continueRegularOutput"
@@ -1643,11 +1643,11 @@
     "saveExecutionProgress": true,
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "b637fb37-c852-43cc-92a4-679bf82dfb9b",
+  "versionId": "REPLACE_WITH_N8N_WORKFLOW_VERSION_ID",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "49b42c0051ee1c04693c425c4d57eeb1072531f55d1515f0d9aeb5a5977f030a"
+    "instanceId": "REPLACE_WITH_N8N_INSTANCE_ID"
   },
-  "id": "BwWnWYEFvGOstqcF",
+  "id": "REPLACE_WITH_N8N_WORKFLOW_ID",
   "tags": []
 }
