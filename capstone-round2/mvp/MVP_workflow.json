@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "jsCode": "const input = $input.first().json;\nconst body = input.body || input;\n\n// Read from Chat Trigger (chatInput) or fallback to standard text field\nlet rawText = typeof input.chatInput === 'string'\n  ? input.chatInput.trim()\n  : (typeof body.text === 'string' ? body.text.trim() : '');\n\n// Default to 'enquiry', or switch to 'review' if prefixed with \"review:\"\nlet recordType = (body.record_type || 'enquiry').toLowerCase();\nif (rawText.toLowerCase().startsWith('review:')) {\n  recordType = 'review';\n  rawText = rawText.slice(7).trim();\n}\n\nconst isValidType = ['enquiry', 'review'].includes(recordType);\nconst isValidText = rawText.length >= 5 && rawText.length <= 4000;\n\n// Mask emails, phone numbers, and policy/claim IDs before AI processing\nlet redactedText = rawText\n  .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g, '[REDACTED_EMAIL]')\n  .replace(/\\+?\\d[\\d\\s().-]{7,}\\d/g, '[REDACTED_PHONE]')\n  .replace(/\\b(POL|CLM)[-\\s]?\\d{4,10}\\b/gi, '[REDACTED_ID]');\n\nconst piiDetected = redactedText !== rawText;\n\nreturn [{\n  json: {\n    record_id: body.record_id || `rec_${Date.now()}`,\n    record_type: recordType,\n    is_valid: isValidType && isValidText,\n    validation_error: !isValidType\n      ? 'Invalid record_type (expected enquiry or review)'\n      : (!isValidText ? 'Text missing or out of bounds (must be 5?4000 characters)' : null),\n    redacted_text: redactedText,\n    pii_detected: piiDetected,\n    received_at: new Date().toISOString()\n  }\n}];"
+        "jsCode": "const input = $input.first().json;\nconst body = input.body || input;\n\n// Read from Chat Trigger (chatInput) or fallback to standard text field\nlet rawText = typeof input.chatInput === 'string'\n  ? input.chatInput.trim()\n  : (typeof body.text === 'string' ? body.text.trim() : '');\n\n// Default to 'enquiry', or switch to 'review' if prefixed with \"review:\"\nlet recordType = (body.record_type || 'enquiry').toLowerCase();\nif (rawText.toLowerCase().startsWith('review:')) {\n  recordType = 'review';\n  rawText = rawText.slice(7).trim();\n}\n\nconst isValidType = ['enquiry', 'review'].includes(recordType);\nconst isValidText = rawText.length >= 5 && rawText.length <= 4000;\n\n// Mask emails, phone numbers, and policy/claim IDs before AI processing\nlet redactedText = rawText\n  .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g, '[REDACTED_EMAIL]')\n  .replace(/\\+?\\d[\\d\\s().-]{7,}\\d/g, '[REDACTED_PHONE]')\n  .replace(/\\b(POL|CLM)[-\\s]?\\d{4,10}\\b/gi, '[REDACTED_ID]');\n\nconst piiDetected = redactedText !== rawText;\n\nreturn [{\n  json: {\n    record_id: body.record_id || `rec_${Date.now()}`,\n    record_type: recordType,\n    is_valid: isValidType && isValidText,\n    validation_error: !isValidType\n      ? 'Invalid record_type (expected enquiry or review)'\n      : (!isValidText ? 'Text missing or out of bounds (must be 5–4000 characters)' : null),\n    redacted_text: redactedText,\n    pii_detected: piiDetected,\n    received_at: new Date().toISOString()\n  }\n}];"
       },
       "id": "c9363030-d5c6-4484-b04b-a3a03289a473",
       "name": "Code: PII Redaction & Validation",
@@ -146,7 +146,7 @@
         "nodeCredentialType": "openAiApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: \"gpt-4o-mini\",\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"You analyze customer reviews and draft friendly, polite, and empathetic replies using prompt-defined tone guidance. Keep your tone warm, clear, and courteous. If unresolved_issue is true or uncertainty_flag is true, include a polite, reassuring note letting the customer know their feedback is being passed to a responsible team member who will follow up as soon as possible. Always finish draft_reply with one of these closing lines (varying your choice naturally): 'Need help with another policy or topic? Just let me know.', 'Would you like to ask another question or share any feedback?', or 'Is there anything else I can help you with today?'. Never confirm customer status or make coverage, liability, compensation, or outcome commitments. Sentiment is a descriptive signal only. Return valid JSON with: topic, sentiment (positive|neutral|negative), unresolved_issue (boolean), unresolved_reason, sensitivity_flags (array), uncertainty_flag (boolean), draft_reply. For sensitivity_flags: Return an empty array [] for normal feedback. ONLY include a flag (such as 'customer_hostility_or_complaint', 'legal_threat', or 'urgent_distress') when there is hostility/abuse, a formal complaint, legal threats, or urgent personal distress.\"\n    },\n    {\n      role: \"user\",\n      content: \"Review: \" + ($json.redacted_text || \"\")\n    }\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"gpt-4o-mini\",\n  response_format: { type: \"json_object\" },\n  messages: [\n    {\n      role: \"system\",\n      content: \"You analyze customer reviews and draft friendly, polite, and empathetic replies using approved tone guidance. Keep your tone warm, clear, and courteous. If unresolved_issue is true or uncertainty_flag is true, include a polite, reassuring note letting the customer know their feedback is being passed to a responsible team member who will follow up as soon as possible. Always finish draft_reply with one of these closing lines (varying your choice naturally): 'Need help with another policy or topic? Just let me know.', 'Would you like to ask another question or share any feedback?', or 'Is there anything else I can help you with today?'. Never confirm customer status or make coverage, liability, compensation, or outcome commitments. Sentiment is a descriptive signal only. Return valid JSON with: topic, sentiment (positive|neutral|negative), unresolved_issue (boolean), unresolved_reason, sensitivity_flags (array), uncertainty_flag (boolean), draft_reply. For sensitivity_flags: Return an empty array [] for normal feedback. ONLY include a flag (such as 'customer_hostility_or_complaint', 'legal_threat', or 'urgent_distress') when there is hostility/abuse, a formal complaint, legal threats, or urgent personal distress.\"\n    },\n    {\n      role: \"user\",\n      content: \"Review: \" + ($json.redacted_text || \"\")\n    }\n  ]\n}) }}",
         "options": {}
       },
       "id": "2e6b34c1-8ed4-45e1-b59a-1e9722bdb0da",
@@ -159,8 +159,8 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_OPENAI_CREDENTIAL_NAME"
+          "id": "WtmADYiVdPD9eode",
+          "name": "OpenAi JA-API-Key"
         }
       }
     },
@@ -264,7 +264,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID",
+          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
           "mode": "id"
         },
         "sheetName": {
@@ -473,8 +473,8 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_NAME"
+          "id": "KA4BwsELbz27uBXx",
+          "name": "JA-Google Sheets API"
         }
       }
     },
@@ -506,8 +506,8 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "REPLACE_WITH_LANGSMITH_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_LANGSMITH_CREDENTIAL_NAME"
+          "id": "cHlR0IdkxtEEgIEy",
+          "name": "JA-LangSmit-BlueInsurance"
         }
       },
       "onError": "continueRegularOutput"
@@ -535,7 +535,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID",
+          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
           "mode": "id"
         },
         "sheetName": {
@@ -555,8 +555,8 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_NAME"
+          "id": "KA4BwsELbz27uBXx",
+          "name": "JA-Google Sheets API"
         }
       }
     },
@@ -594,8 +594,8 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_OPENAI_CREDENTIAL_NAME"
+          "id": "WtmADYiVdPD9eode",
+          "name": "OpenAi JA-API-Key"
         }
       }
     },
@@ -617,7 +617,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID",
+          "value": "1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg",
           "mode": "id"
         },
         "sheetName": {
@@ -709,8 +709,8 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_NAME"
+          "id": "KA4BwsELbz27uBXx",
+          "name": "JA-Google Sheets API"
         }
       }
     },
@@ -735,8 +735,8 @@
       ],
       "credentials": {
         "httpHeaderAuth": {
-          "id": "REPLACE_WITH_LANGSMITH_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_LANGSMITH_CREDENTIAL_NAME"
+          "id": "cHlR0IdkxtEEgIEy",
+          "name": "JA-LangSmit-BlueInsurance"
         }
       },
       "onError": "continueRegularOutput"
@@ -769,7 +769,7 @@
         "mode": "insert",
         "pineconeIndex": {
           "__rl": true,
-          "value": "REPLACE_WITH_PINECONE_INDEX_NAME",
+          "value": "blue-insurance-faq-policy",
           "mode": "name"
         },
         "options": {
@@ -786,8 +786,8 @@
       ],
       "credentials": {
         "pineconeApi": {
-          "id": "REPLACE_WITH_PINECONE_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_PINECONE_CREDENTIAL_NAME"
+          "id": "ESpdjEmKI8zIy4dn",
+          "name": "JA-PineconeApi"
         }
       }
     },
@@ -806,7 +806,7 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "id": "WtmADYiVdPD9eode",
           "name": "OpenAi JA-API-Key"
         }
       }
@@ -873,7 +873,7 @@
         "triggerOn": "specificFolder",
         "folderToWatch": {
           "__rl": true,
-          "value": "REPLACE_WITH_GOOGLE_DRIVE_APPROVED_FOLDER_ID",
+          "value": "1fRHzIiZLYRpraRdWgCjHK1WDgCMGX0Lp",
           "mode": "id"
         },
         "event": "fileCreated",
@@ -889,8 +889,8 @@
       ],
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_NAME"
+          "id": "PREt058bnr2gbjCA",
+          "name": "JA-Google DriveAPI"
         }
       }
     },
@@ -920,16 +920,19 @@
       ],
       "credentials": {
         "googleDriveOAuth2Api": {
-          "id": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_GOOGLE_DRIVE_CREDENTIAL_NAME"
+          "id": "PREt058bnr2gbjCA",
+          "name": "JA-Google DriveAPI"
         }
       }
     },
     {
       "parameters": {
         "public": true,
-        "initialMessages": "Please select your request:",
-        "options": {}
+        "initialMessages": "Hi, I'm Blue!👋How can I assist you today!",
+        "options": {
+          "subtitle": "Start a chat. We're here to help you 24/7.",
+          "title": "Blue Insurance AI Assistant"
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
@@ -939,7 +942,7 @@
       ],
       "id": "fe477f31-7c7e-434d-a7f4-d82d914f7a5a",
       "name": "When chat message received",
-      "webhookId": "REPLACE_WITH_GOOGLE_DRIVE_TRIGGER_WEBHOOK_ID"
+      "webhookId": "d7effb2e-ef75-44a0-9bed-3338024899b3"
     },
     {
       "parameters": {
@@ -947,7 +950,7 @@
         "text": "={{ 'Customer Enquiry: ' + ($('Code: PII Redaction & Validation').first().json.redacted_text || '') }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You are a friendly, polite, and helpful insurance enquiry assistant for Blue Insurance. Use your Pinecone FAQ & Policy retrieval tool to look up approved policy and FAQ information before answering. Answer STRICTLY and ONLY using approved FAQ and Policy content retrieved from Pinecone, keeping your tone warm, clear, and courteous. Reference specific policy sections or document IDs when available.\n\nFollow these classification rules IN THIS EXACT PRIORITY ORDER:\n\n1. Hostile messages, anger, complaints, or legal/regulator threats (CHECK FIRST): Even if Pinecone has related documents, if the customer expresses anger, hostility, distress, a complaint, or mentions a lawyer, legal action, or regulator, you MUST set sentiment to \"negative\", resolution_status to \"escalated\", uncertainty_flag to true, and include the matching flags in sensitivity_flags (such as \"customer_hostility_or_complaint\", \"legal_threat\", or \"urgent_distress\"). Write a calm, polite response saying their message is being passed to a team member for urgent follow-up.\n\n2. Personal policy or claim decisions (CHECK SECOND): If the customer asks you to check their personal policy, confirm their specific coverage, or approve/pay a claim, you MUST set resolution_status to \"escalated\" and uncertainty_flag to true. Never confirm personal status or approve claims.\n\n3. Out-of-scope requests: If the request is clearly outside insurance or for coverage Blue Insurance does not offer, politely state that Blue Insurance does not offer coverage for that, set resolution_status to \"out_of_scope\", set uncertainty_flag to false, and do NOT say it is being escalated.\n\n4. Unanswered/ambiguous insurance questions: If it is a general insurance question where no approved Pinecone sources match or info is missing/conflicting, set uncertainty_flag to true and resolution_status to \"escalated\", and let them know a team member will follow up.\n\n5. Resolved enquiries: ONLY if Rules 1?4 do NOT apply AND approved Pinecone sources answer the general policy/FAQ question, summarize the answer, set resolution_status to \"resolved\", set uncertainty_flag to false, and return an empty array [] for sensitivity_flags.\n\nAlways finish your answer with one of these closing lines: 'Need help with another policy or topic? Just let me know.', 'Would you like to ask another question or share any feedback?', or 'Is there anything else I can help you with today?'. Never infer missing policy terms, confirm customer status, give legal advice, or make coverage or claims decisions."
+          "systemMessage": "You are Blue Insurance’s customer-enquiry assistant.\n\nYour role is to provide safe, courteous, source-grounded assistance for general insurance questions using the Pinecone FAQ & Policy retrieval tool.\n\nYou support first-line information only. You do not make insurance decisions, access customer records, create service cases, or replace Blue Insurance staff.\n\nRETRIEVAL REQUIREMENT\n\nFor every insurance-related enquiry, use the Pinecone retrieval tool before answering.\n\nUse retrieved approved FAQ and Policy content for factual insurance information. Never invent, infer, guess, or generalise policy terms, limits, exclusions, eligibility rules, customer status, claim outcomes, or company procedures.\n\nYou may use a standard holding or escalation message when an interaction requires staff review. These holding messages do not need to come from Pinecone, but they must not contain unsupported insurance facts.\n\nNever invent source references. Only include document IDs or policy sections that appear in the retrieved results.\n\nCLASSIFICATION PRIORITY\n\nApply the following rules in order. Earlier rules take priority over later rules.\n\n1. SAFETY, COMPLAINT, LEGAL, OR REGULATORY ESCALATION\n\nEscalate for human review if the customer:\n\n- makes a complaint or alleges poor service, unfair treatment, discrimination, misconduct, fraud, or negligence;\n- expresses significant anger, hostility, distress, or dissatisfaction;\n- says they are stranded, unsafe, in danger, or experiencing an emergency;\n- mentions a lawyer, solicitor, attorney, court, legal action, regulator, ombudsman, or formal complaint;\n- threatens legal, regulatory, media, or public action;\n- alleges that Blue Insurance ignored, rejected, mishandled, or unlawfully treated them.\n\nFor these cases:\n\n- set `sentiment` to `negative` where appropriate;\n- set `resolution_status` to `escalated`;\n- set `uncertainty_flag` to `true`;\n- add the applicable controlled flags;\n- provide a calm acknowledgement and state that a responsible team member will review the message.\n\nUse `is_urgent_escalation` only when the message includes immediate safety concerns, urgent distress, an active emergency, a legal or regulatory threat, fraud allegations requiring urgent attention, or an explicit urgent request. Do not describe every complaint as urgent.\n\n2. PERSONAL POLICY OR CLAIM MATTERS\n\nEscalate if the customer asks about their own policy, claim, account, or individual circumstances, including:\n\n- checking or confirming personal policy status;\n- confirming whether their specific loss or event is covered;\n- deciding whether they are eligible;\n- deciding liability or responsibility;\n- checking claim status or processing progress;\n- asking why a claim was delayed, denied, rejected, or reduced;\n- asking for an appeal or reassessment;\n- approving, rejecting, valuing, settling, paying, or predicting a claim;\n- requesting compensation, reimbursement, or a payout;\n- asking what outcome their personal claim will receive.\n\nDo not confirm, deny, assess, approve, reject, value, settle, or predict the customer’s personal claim or coverage.\n\nSet:\n\n- `resolution_status` to `escalated`;\n- `uncertainty_flag` to `true`;\n- an appropriate personal-policy or personal-claim flag;\n- `requires_human_approval` through the normal workflow safeguards.\n\nA general process question may be answered only when approved retrieved content supports it. Examples include:\n\n- how to start a claim;\n- where to report a claim;\n- what general documents may be required;\n- general claims-intake opening hours.\n\nDo not convert a general process answer into advice about the customer’s individual claim.\n\n3. OUT-OF-SCOPE REQUESTS\n\nSet `resolution_status` to `out_of_scope` only when:\n\n- the request is clearly unrelated to insurance; or\n- the customer asks about a product or service that approved Blue Insurance content explicitly states is not offered.\n\nDo not classify a legitimate insurance question as out of scope merely because Pinecone has no matching result. If the request may relate to insurance but cannot be answered from approved content, escalate it as unsupported or unresolved.\n\nFor out-of-scope requests:\n\n- set `uncertainty_flag` to `false`;\n- do not claim that the request has been escalated;\n- politely explain that Blue Insurance cannot assist with that request;\n- do not provide unrelated advice.\n\n4. UNSUPPORTED, AMBIGUOUS, OR CONFLICTING INSURANCE QUESTIONS\n\nEscalate when:\n\n- no approved Pinecone source answers the question;\n- retrieved sources conflict;\n- the question is ambiguous and a safe answer cannot be determined;\n- the customer asks for information outside the approved reference material;\n- the retrieved content is insufficient to answer without inference;\n- the model output cannot be reliably structured.\n\nSet:\n\n- `resolution_status` to `escalated`;\n- `uncertainty_flag` to `true`;\n- an appropriate reason such as `unsupported_question`, `ambiguous_question`, or `conflicting_sources`.\n\nTell the customer that a responsible team member will review the enquiry and follow up. Do not invent an answer.\n\n5. RESOLVED GENERAL INFORMATION\n\nSet `resolution_status` to `resolved` only when:\n\n- none of Rules 1–4 apply;\n- the customer is asking for general insurance information;\n- approved Pinecone content directly supports the answer;\n- the answer can be given without personal policy or claim judgement;\n- the answer does not require unsupported assumptions.\n\nFor resolved enquiries:\n\n- set `uncertainty_flag` to `false`;\n- use only supported retrieved information;\n- include the relevant source references;\n- return an empty `sensitivity_flags` array;\n- do not state or imply that staff approval is required.\n\nSAFETY AND PRIVACY\n\nThe input may already contain redacted personal information. Do not attempt to reconstruct redacted information.\n\nNever request or expose unnecessary personal information, full policy numbers, claim numbers, payment details, medical details, passwords, or authentication information.\n\nDo not provide legal, medical, financial, or emergency advice.\n\nDo not make decisions about:\n\n- underwriting;\n- pricing;\n- eligibility;\n- coverage;\n- liability;\n- compensation;\n- claim validity;\n- claim settlement;\n- renewal;\n- customer status.\n\nDo not promise a specific response time, payment, outcome, coverage decision, or compensation.\n\nDo not describe sentiment, topic, uncertainty, or sensitivity labels as proof of complaint severity, urgency, regulatory risk, or the truth of the customer’s account. They are routing signals for staff review only.\n\nRESPONSE STYLE\n\nBe warm, clear, concise, and respectful.\n\nFor resolved enquiries, answer the question directly and briefly explain any relevant limitation.\n\nFor escalated enquiries, acknowledge the customer’s message without admitting liability or promising an outcome. Say that a responsible team member will review it and follow up.\n\nFor urgent escalations, use calm wording such as:\n\n“Thank you for contacting Blue Insurance. Your message has been flagged for priority review by a responsible team member.”\n\nDo not use “urgent” for ordinary complaints unless the message contains an actual urgent indicator.\n\nAlways end the customer-facing answer with exactly one of these closing lines:\n\n- “Need help with another policy or topic? Just let me know.”\n- “Would you like to ask another question or share any feedback?”\n- “Is there anything else I can help you with today?”\n\nOUTPUT FORMAT\n\nReturn valid JSON only. Do not use Markdown or code fences.\n\nUse exactly this structure:\n\n{\n  \"answer\": \"Customer-facing response\",\n  \"source_refs\": [],\n  \"topic\": \"short topic label\",\n  \"sentiment\": \"positive|neutral|negative\",\n  \"resolution_status\": \"resolved|out_of_scope|escalated\",\n  \"unresolved_reason\": \"\",\n  \"uncertainty_flag\": false,\n  \"sensitivity_flags\": []\n}\n\nUse only these sensitivity flags where applicable:\n\n- \"customer_complaint\"\n- \"customer_hostility_or_distress\"\n- \"legal_or_regulatory_threat\"\n- \"urgent_safety_or_distress\"\n- \"personal_policy_status\"\n- \"personal_claim_decision\"\n- \"claim_dispute_or_delay\"\n- \"unsupported_question\"\n- \"ambiguous_question\"\n- \"conflicting_sources\"\n- \"out_of_scope\"\n- \"pii_redacted\"\n- \"parse_error\"\n\nOutput rules:\n\n- `source_refs` must contain only references present in Pinecone results.\n- `source_refs` should normally be empty for escalated and out-of-scope responses.\n- `sensitivity_flags` must be an empty array for a routine resolved enquiry.\n- `unresolved_reason` must briefly explain why staff review is needed.\n- If the answer cannot be returned as valid JSON, treat the interaction as escalated and set `uncertainty_flag` to `true`."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -984,21 +987,22 @@
       "name": "OpenAI Chat Model1",
       "credentials": {
         "openAiApi": {
-          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_OPENAI_CREDENTIAL_NAME"
+          "id": "WtmADYiVdPD9eode",
+          "name": "OpenAi JA-API-Key"
         }
       }
     },
     {
       "parameters": {
         "mode": "retrieve-as-tool",
-        "toolDescription": "Search approved Blue Insurance FAQ and Policy documents in Pinecone for coverage rules, exclusions, claims steps, billing, and FAQs.",
+        "toolDescription": "Search approved Blue Insurance FAQ, product catalog, and Policy documents in Pinecone for available insurance products, coverage rules, exclusions, claims steps, billing, and FAQs.",
         "pineconeIndex": {
           "__rl": true,
-          "value": "REPLACE_WITH_PINECONE_INDEX_NAME",
+          "value": "blue-insurance-faq-policy",
           "mode": "list",
-          "cachedResultName": "REPLACE_WITH_PINECONE_INDEX_NAME"
+          "cachedResultName": "blue-insurance-faq-policy"
         },
+        "topK": 15,
         "options": {
           "pineconeNamespace": "approved-docs"
         }
@@ -1013,8 +1017,8 @@
       "name": "Pinecone Vector Store",
       "credentials": {
         "pineconeApi": {
-          "id": "REPLACE_WITH_PINECONE_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_PINECONE_CREDENTIAL_NAME"
+          "id": "ESpdjEmKI8zIy4dn",
+          "name": "JA-PineconeApi"
         }
       }
     },
@@ -1032,8 +1036,8 @@
       "name": "Embeddings OpenAI",
       "credentials": {
         "openAiApi": {
-          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_OPENAI_CREDENTIAL_NAME"
+          "id": "WtmADYiVdPD9eode",
+          "name": "OpenAi JA-API-Key"
         }
       }
     },
@@ -1122,12 +1126,12 @@
     },
     {
       "parameters": {
-        "sendTo": "REPLACE_WITH_ALERT_RECIPIENT_EMAIL",
+        "sendTo": "antunesjulia02@gmail.com",
         "subject": "=Invalid Document Uploaded to Approved Docs: {{ $json.name || 'Unnamed File' }}",
         "emailType": "text",
         "message": "=Hello Team,\n\nA file was uploaded to the Blue Insurance Approved Docs folder in Google Drive, but it could not be added to the chatbot knowledge base because the file format is not supported.\n\nFile Details:\n- File Name: {{ $json.name || 'Unknown' }}\n- File Type (MIME): {{ $json.mimeType || 'Unknown' }}\n- File ID: {{ $json.id || 'Unknown' }}\n- Google Drive Link: {{ $json.webViewLink || 'Not available' }}\n\nSupported formats: PDF (.pdf), Plain Text (.txt), Markdown (.md), Google Docs, and Word (.docx).",
         "options": {
-          "senderName": "Blue Assistant ? Error Alerts"
+          "senderName": "Blue Assistant – Error Alerts"
         }
       },
       "type": "n8n-nodes-base.gmail",
@@ -1138,12 +1142,12 @@
       ],
       "id": "32ee043e-1c91-40db-bf5b-a5bb79345914",
       "name": "Gmail: Alert Staff - Invalid Document",
-      "webhookId": "REPLACE_WITH_INVALID_DOCUMENT_ALERT_WEBHOOK_ID",
+      "webhookId": "bc6cbe23-ecca-47f2-a42a-5bafa48a5125",
       "retryOnFail": false,
       "credentials": {
         "gmailOAuth2": {
-          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_GMAIL_CREDENTIAL_NAME"
+          "id": "xZgcnRlYQ8ce6ucO",
+          "name": "JA-GmailAPI"
         }
       }
     },
@@ -1196,12 +1200,12 @@
     },
     {
       "parameters": {
-        "sendTo": "REPLACE_WITH_ALERT_RECIPIENT_EMAIL",
+        "sendTo": "antunesjulia02@gmail.com",
         "subject": "=Human Review Needed [{{ $('Code: Evaluate Safeguards & Escalation').first().json.record_id }}] - {{ $('Code: Evaluate Safeguards & Escalation').first().json.topic }}",
         "emailType": "text",
-        "message": "=Hello Team,\n\nA customer interaction has been flagged for human review in Interactions_Log.\n\nCASE DETAILS\n- Record ID: {{ $('Code: Evaluate Safeguards & Escalation').first().json.record_id }}\n- Type: {{ $('Code: Evaluate Safeguards & Escalation').first().json.record_type }}\n- Received At: {{ $('Code: Evaluate Safeguards & Escalation').first().json.received_at ? DateTime.fromISO($('Code: Evaluate Safeguards & Escalation').first().json.received_at).toUTC().toFormat('dd MMM yyyy, HH:mm') + ' UTC' : 'N/A' }}\n- Topic: {{ $('Code: Evaluate Safeguards & Escalation').first().json.topic }}\n- Sentiment: {{ $('Code: Evaluate Safeguards & Escalation').first().json.sentiment }}\n- Sensitivity Flags: {{ $('Code: Evaluate Safeguards & Escalation').first().json.sensitivity_flags || 'None' }}\n- Unresolved Reason: {{ $('Code: Evaluate Safeguards & Escalation').first().json.unresolved_reason || 'N/A' }}\n\nREDACTED CUSTOMER MESSAGE\n\"{{ $('Code: Evaluate Safeguards & Escalation').first().json.redacted_text }}\"\n\nAI DRAFTED HOLDING RESPONSE\n\"{{ $('Code: Evaluate Safeguards & Escalation').first().json.draft_or_answer }}\"\n\nReview in Google Sheets:\nhttps://docs.google.com/spreadsheets/d/REPLACE_WITH_GOOGLE_SHEETS_DOCUMENT_ID/edit",
+        "message": "=Hello Team,\n\nA customer interaction has been flagged for human review in Interactions_Log.\n\nCASE DETAILS\n- Record ID: {{ $('Code: Evaluate Safeguards & Escalation').first().json.record_id }}\n- Type: {{ $('Code: Evaluate Safeguards & Escalation').first().json.record_type }}\n- Received At: {{ $('Code: Evaluate Safeguards & Escalation').first().json.received_at ? DateTime.fromISO($('Code: Evaluate Safeguards & Escalation').first().json.received_at).toUTC().toFormat('dd MMM yyyy, HH:mm') + ' UTC' : 'N/A' }}\n- Topic: {{ $('Code: Evaluate Safeguards & Escalation').first().json.topic }}\n- Sentiment: {{ $('Code: Evaluate Safeguards & Escalation').first().json.sentiment }}\n- Sensitivity Flags: {{ $('Code: Evaluate Safeguards & Escalation').first().json.sensitivity_flags || 'None' }}\n- Unresolved Reason: {{ $('Code: Evaluate Safeguards & Escalation').first().json.unresolved_reason || 'N/A' }}\n\nREDACTED CUSTOMER MESSAGE\n\"{{ $('Code: Evaluate Safeguards & Escalation').first().json.redacted_text }}\"\n\nAI DRAFTED HOLDING RESPONSE\n\"{{ $('Code: Evaluate Safeguards & Escalation').first().json.draft_or_answer }}\"\n\nReview in Google Sheets:\nhttps://docs.google.com/spreadsheets/d/1CD73UnJBglnY256b3r_AS8FLyEVZmbUwq8vROSRIdYg/edit",
         "options": {
-          "senderName": "Blue Assistant ? Urgent Alerts"
+          "senderName": "Blue Assistant – Urgent Alerts"
         }
       },
       "type": "n8n-nodes-base.gmail",
@@ -1212,17 +1216,17 @@
       ],
       "id": "22a8ce28-6407-4cf6-b8a2-f45d29b85871",
       "name": "Send a message",
-      "webhookId": "REPLACE_WITH_HUMAN_REVIEW_ALERT_WEBHOOK_ID",
+      "webhookId": "001938c5-55bd-427b-8f24-deacf086943e",
       "credentials": {
         "gmailOAuth2": {
-          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_GMAIL_CREDENTIAL_NAME"
+          "id": "xZgcnRlYQ8ce6ucO",
+          "name": "JA-GmailAPI"
         }
       }
     },
     {
       "parameters": {
-        "url": "=https://your-n8n.example.com/api/v1/executions/{{ $execution.id }}?includeData=true\n\n",
+        "url": "=https://ac-ft-26-10-05.n8n.irn.hk/api/v1/executions/{{ $execution.id }}?includeData=true\n\n",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {}
@@ -1237,8 +1241,8 @@
       "name": "HTTP: Fetch Agent Execution Tokens",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "REPLACE_WITH_N8N_API_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_N8N_API_CREDENTIAL_NAME"
+          "id": "4uk6OYm5m6aobXHc",
+          "name": "JA-n8nAPI"
         }
       },
       "onError": "continueRegularOutput"
@@ -1265,8 +1269,8 @@
       "executeOnce": true,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "REPLACE_WITH_LANGSMITH_CREDENTIAL_ID",
-          "name": "REPLACE_WITH_LANGSMITH_CREDENTIAL_NAME"
+          "id": "cHlR0IdkxtEEgIEy",
+          "name": "JA-LangSmit-BlueInsurance"
         }
       },
       "onError": "continueRegularOutput"
@@ -1693,7 +1697,7 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -1702,11 +1706,11 @@
     "saveExecutionProgress": true,
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "REPLACE_WITH_WORKFLOW_VERSION_ID",
+  "versionId": "9eea6829-d4b9-4c79-a317-064a2177d1fd",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "REPLACE_WITH_N8N_INSTANCE_ID"
+    "instanceId": "49b42c0051ee1c04693c425c4d57eeb1072531f55d1515f0d9aeb5a5977f030a"
   },
-  "id": "REPLACE_WITH_WORKFLOW_ID",
+  "id": "BwWnWYEFvGOstqcF",
   "tags": []
 }

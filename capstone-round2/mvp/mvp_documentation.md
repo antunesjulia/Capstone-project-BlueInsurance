@@ -52,10 +52,10 @@ Customer chat -> Validate and redact PII -> Enquiry or review ----------------+
 | OpenAI `gpt-4o-mini` | Answers enquiries, drafts review replies, and generates weekly insights. |
 | Google Sheets | Stores interaction records and weekly reports. |
 | LangSmith | Receives trace records for intake and weekly insight runs. |
-| Gmail | Alerts staff when an unsupported document is uploaded or an interaction is classified as urgent. |
+| Gmail | Alerts staff when an unsupported document is uploaded or human review is required for an interaction; urgent cases use the priority-review wording. |
 | n8n Execution API | Retrieves agent execution data for token and model-cost telemetry; the workflow falls back to estimated tokens when execution data is unavailable. |
 
-Credentials are configured in n8n and are intentionally not documented here. The shareable workflow export contains `REPLACE_WITH_...` placeholders for credential references, the Google Sheets document, Google Drive folder, Pinecone index, alert recipient, n8n host, webhook IDs, and workflow metadata. The export is inactive and must remain so until those placeholders, access controls, and test cases are completed.
+Credentials are configured in n8n and are intentionally not documented here. The current working JSON export is instance-specific: it has `active: true` and contains configured credential references, resource IDs, webhook IDs, an n8n host, and alert-recipient details. Treat this copy as private and do not distribute it as a shareable export. Before sharing or committing an export, replace those values with `REPLACE_WITH_...` placeholders, set the workflow inactive, and verify access controls and test cases.
 
 ## 4. Workflow A: approved-document ingestion
 
@@ -69,7 +69,7 @@ The ingestion branch keeps the retrieval knowledge base aligned with the approve
 6. `Text Splitter` creates chunks of 800 characters with 120 characters of overlap.
 7. OpenAI embeddings are generated and the chunks are stored in Pinecone.
 
-Only fictional/synthetic approved reference documents placed in the approved document folder should be treated as authoritative prototype knowledge. The approval marker controls whether the workflow may retrieve a document; it does not represent formal Blue Insurance, legal, compliance, or production approval.
+Only fictional/synthetic approved reference documents placed in the approved document folder should be treated as authoritative prototype knowledge. In the current workflow, folder placement is the approval boundary and the document loader adds `approved=true` metadata to every accepted file; there is no separate per-document approval-marker check. This convention does not represent formal Blue Insurance, legal, compliance, or production approval.
 
 ## 5. Workflow B: customer intake
 
@@ -108,7 +108,7 @@ Enquiries are sent to the Pinecone-backed AI agent. The agent must:
 - flag uncertainty, complaints, hostility, legal threats, or urgent distress;
 - avoid inventing policy terms or making coverage or claims decisions.
 
-If approved sources do not answer the question, conflict, or the message is a complaint or sensitive case, the workflow creates a reassuring customer-facing holding response stating that a staff member will follow up. For escalated interactions, it also sends staff an email containing the redacted interaction context, the reason for escalation, and a possible feedback-message draft, while recording the interaction and approval status.
+If approved sources do not answer the question, conflict, or the message is a complaint or sensitive case, the workflow creates a reassuring customer-facing holding response stating that a staff member will follow up. For interactions requiring human approval, it also sends staff an email containing the redacted interaction context, the reason for review, and a possible feedback-message draft, while recording the interaction and approval status. The email is sent for every human-approval case; urgent cases receive priority wording but are not the only cases notified.
 
 ### 5.4 Reviews
 
@@ -193,7 +193,7 @@ The final output is approval-gated and includes the generated answer or draft to
 Before activating the workflow:
 
 1. Import the JSON workflow into the target n8n instance.
-2. Replace every `REPLACE_WITH_...` value with an approved environment-specific credential, resource ID, host, webhook, index, or alert recipient. Do not commit those values to the repository. The sanitized export intentionally contains no live credential IDs, resource IDs, personal email addresses, or instance identifiers.
+2. If starting from a sanitized export, replace every `REPLACE_WITH_...` value with an approved environment-specific credential, resource ID, host, webhook, index, or alert recipient. Do not commit live credential references, resource IDs, personal email addresses, or instance identifiers to the repository. The current working JSON is already configured and active, so treat it as a private instance export and deactivate it before making or sharing a sanitized copy.
 3. Configure the OpenAI, Pinecone, Google Drive, Google Sheets, Gmail, LangSmith, and n8n API credentials in n8n.
 4. Confirm the approved-document folder contains only authoritative documents.
 5. Confirm the Pinecone index and `approved-docs` namespace are available.
