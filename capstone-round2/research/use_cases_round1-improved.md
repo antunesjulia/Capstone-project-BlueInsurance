@@ -1,10 +1,12 @@
-# Use Cases POC
+# Refined Use Cases Carried Forward from the Round 1 POC
+
+This document records the refined use-case baseline carried from the Round 1 POC into the Round 2 MVP. It is supporting research, not a separate implementation specification.
 
 ## Scenario and research basis
 
 Blue Insurance is used as an educational case study of a medium-sized insurer. The Kaggle review dataset is synthetic and generated for the Blue Insurance case study; it is used as a reference for developing the synthetic policy and FAQ material and the prototype product taxonomy. The current working FAQ and policy documents describe Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance as a Homeowners add-on. These products define the current prototype scope. The project does not claim to describe Blue Insurance's internal operations, customer needs, or performance.
 
-External sector research supports the direction of the MVP. EIOPA reports that insurers are exploring generative AI across the value chain, with customer service, claims management, and sales and distribution among the most active areas. Its digitalisation work also identifies customer service and FAQ support as relevant applications. This supports testing a bounded information and triage assistant, while the regulatory and operational limits below remain essential. See [EIOPA's report on generative AI in insurance](https://www.eiopa.europa.eu/document/download/bec886e2-dea0-4bbe-9624-d5f23f85700a_en?filename=EIOPA-BoS-25-679-GenAI-Report.pdf) and its [report on digitalisation in the European insurance sector](https://www.eiopa.europa.eu/publications/eiopas-report-digitalisation-european-insurance-sector_en).
+External sector research supports the direction of the Round 2 MVP. EIOPA reports that insurers are exploring generative AI across the value chain, with customer service, claims management, and sales and distribution among the most active areas. Its digitalisation work also identifies customer service and FAQ support as relevant applications. This supports testing a bounded information and triage assistant, while the regulatory and operational limits below remain essential. See [EIOPA's report on generative AI in insurance](https://www.eiopa.europa.eu/document/download/bec886e2-dea0-4bbe-9624-d5f23f85700a_en?filename=EIOPA-BoS-25-679-GenAI-Report.pdf) and its [report on digitalisation in the European insurance sector](https://www.eiopa.europa.eu/publications/eiopas-report-digitalisation-european-insurance-sector_en).
 
 The prototype also follows data-minimisation, purpose-limitation, transparency, and accountability principles described by the [European Data Protection Board](https://www.edpb.europa.eu/topics/key-gdpr-concepts/basic-principles_en). The review dataset used for demonstrations is synthetic or generated and therefore does not provide evidence about real Blue Insurance customers.
 
@@ -13,7 +15,7 @@ The prototype also follows data-minimisation, purpose-limitation, transparency, 
 A medium-sized insurer may have meaningful volumes of repetitive customer questions and feedback but fewer specialist resources than a large insurer to monitor every interaction, maintain extensive service operations, or build several separate automation systems. These use cases are therefore deliberately narrow and connected:
 
 - They address recurring language and information-handling work across the approved Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance materials.
-- They can start with fictional/synthetic approved reference documents, synthetic or de-identified examples, and a small workflow rather than direct access to core policy or claims systems.
+- The Round 1 POC used a Google Sheets knowledge base and simple keyword retrieval; the Round 2 MVP advances this to approved-document ingestion from Google Drive, embeddings, and Pinecone retrieval, without direct access to core policy or claims systems.
 - They support staff by retrieving, classifying, summarising, and drafting; they do not automate coverage, claims, liability, compensation, or legal decisions.
 - They create measurable outputs such as grounded-answer quality, unresolved-question counts, draft-review time, escalation rates, and recurring FAQ gaps.
 - Human approval and a controlled scope reduce the operational and compliance exposure of an initial MVP while allowing the organisation to assess whether a larger deployment is justified.
@@ -52,7 +54,7 @@ The central problem is that customers need timely, understandable information, w
 
 ## MVP scope
 
-The MVP includes grounded answers for the Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance information represented in the fictional/synthetic approved reference documents; review sentiment, topic, unresolved-issue, and sensitivity classification; approval-routed draft responses; employee reporting; and an insights dashboard or recurring summary. It uses those reference documents, synthetic or de-identified feedback, one language, and staff handling for difficult or ambiguous cases, negative-sentiment reviews, and sensitive or personal-data cases. The dashboard is the reporting and insights surface; it is not a decision engine.
+The MVP includes grounded answers for the Auto/Car, Homeowners/Home, Renters, Small-Business/Business-Liability, and Flood Insurance information represented in the fictional/synthetic approved reference documents; review sentiment, topic, unresolved-issue, and sensitivity classification; approval-routed draft responses; employee reporting through `Interactions_Log` and `Weekly_Reports`; and workflow-generated insights. The separate Tableau dashboard is inherited pre-POC analysis, not an MVP workflow output. The MVP uses those reference documents, synthetic or de-identified feedback, one language, and staff handling for difficult or ambiguous cases, negative-sentiment reviews, and sensitive or personal-data cases.
 
 Out of scope are automated underwriting or policy decisions, claims adjudication, legal advice, compensation decisions, direct access to policyholder systems, automated publication of review replies, and production integrations with external review or customer-management platforms.
 

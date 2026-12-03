@@ -2,15 +2,17 @@
 
 ## Purpose
 
-The dashboard is the employee reporting and insights component of the MVP. It helps staff review synthetic customer feedback, identify recurring insurance-service themes, and prioritize items for human investigation. It does not make coverage, claims, compensation, retention, or compliance decisions.
+The dashboard is an inherited pre-POC discovery and business-justification study. It helped define the Round 2 MVP opportunity and scope by exploring synthetic customer feedback, recurring insurance-service themes, and potential investigation priorities.
+
+It is not connected to the Round 2 n8n MVP workflow and does not display Pinecone retrieval results, `Interactions_Log` data, `Weekly_Reports`, or live operational data. The MVP workflow's Google Sheets reports are separate from this Tableau demonstration. The dashboard does not make coverage, claims, compensation, retention, or compliance decisions.
 
 ## Data and limitations
 
 The dataset is synthetic reference data generated for the Blue Insurance educational case study. It is used to inform the prototype's policy, FAQ, and review-analysis context, but it is not real customer feedback.
 
-The dashboard uses [Insurance Customer Reviews by Emre Kaan Yilmaz](https://www.kaggle.com/datasets/emrekaany/insurance-customer-reviews-crm-action-plans), packaged in the Tableau workbook as a CSV and extract. It contains 400 reviews dated January 2022?April 2025. Every record has `AIGenerated = True`, so the data is synthetic/AI-generated and is not verified Blue Insurance customer data.
+The dashboard uses [Insurance Customer Reviews by Emre Kaan Yilmaz](https://www.kaggle.com/datasets/emrekaany/insurance-customer-reviews-crm-action-plans), packaged in the Tableau workbook as a CSV and extract. It contains 400 reviews dated January 2022–April 2025. Every record has `AIGenerated = True`, so the data is synthetic/AI-generated and is not verified Blue Insurance customer data.
 
-The dashboard measures describe this sample only. Estimated handling time is based on assumed minutes per generated task, and sentiment, rating changes, and keyword mentions are signals for review?not measured automation, urgency, customer-retention risk, satisfaction, or business performance.
+The dashboard measures describe this sample only. Estimated handling time is based on assumed minutes per generated task, and sentiment, rating changes, and keyword mentions are signals for review—not measured automation, urgency, customer-retention risk, satisfaction, or business performance.
 
 ## Metrics
 
@@ -33,7 +35,7 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
     MVP Justification: Preparing routine drafts could support a reduction in repetitive staff preparation time (estimated at ~18+ hours out of 69.5 estimated handling hours), subject to measurement of the actual workflow, review effort, and staff time.
 
-- 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%?100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
+- 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%€100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
 
     MVP Justification: Sentiment and topic triage could support flagging potentially sensitive or unresolved themes for trained staff review and creating structured employee-report fields. Staff, not the dashboard or model, determine urgency and escalation handling.
 

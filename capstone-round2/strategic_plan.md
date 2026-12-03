@@ -6,9 +6,9 @@ Blue Insurance could introduce the AI-powered customer assistant as a controlled
 
 The deployment path is deliberately staged:
 
-`POC ? Pilot ? Full deployment ? Optional scale`
+`POC — Pilot — Full deployment — Optional scale`
 
-Each stage has a defined evidence gate. Progression depends on safety, quality, operational capacity, privacy readiness, and measurable value?not on technical completion alone.
+Each stage has a defined evidence gate. Progression depends on safety, quality, operational capacity, privacy readiness, and measurable value—not on technical completion alone.
 
 The system remains bounded to:
 
@@ -25,10 +25,10 @@ The following timeline assumes an existing n8n environment, fictional/synthetic 
 
 | Phase | Indicative timing | Main objective | Key deliverables | Decision gate |
 |---|---:|---|---|---|
-| POC | Weeks 1?2 | Demonstrate the bounded workflow with synthetic or de-identified data. | Imported workflow, approved test documents, labelled test cases, initial safety and retrieval results, cost baseline. | Proceed to pilot only if the workflow is technically reproducible and unsafe cases are held or escalated. |
-| Pilot preparation | Weeks 3?4 | Prepare the controlled operating model. | Named owners, privacy/security review, source governance, reviewer training, runbook, baseline measurements, pilot cohort and support process. | Start pilot only after required controls, data approval, and staff capacity are confirmed. |
-| Pilot | Weeks 5?10 | Evaluate the assistant with selected staff and representative approved cases. | Controlled production-like workflow, review queue, weekly reports, incident log, KPI dashboard, staff feedback, updated ROI model. | Expand only if safety, quality, service, privacy, and value thresholds are met. |
-| Full deployment | Weeks 11?16+ | Introduce the approved use cases to the defined service operation. | Production controls, support ownership, retention and deletion routines, monitoring, training, change-management plan, service-level targets, and?if included in the approved scope?a case-management layer for case creation, owner assignment, SLA monitoring, and completion tracking. | Continue, revise, or stop based on post-launch review. |
+| POC | Weeks 1–2 | Demonstrate the bounded workflow with synthetic or de-identified data. | Imported workflow, approved test documents, labelled test cases, initial safety and retrieval results, cost baseline. | Proceed to pilot only if the workflow is technically reproducible and unsafe cases are held or escalated. |
+| Pilot preparation | Weeks 3–4 | Prepare the controlled operating model. | Named owners, privacy/security review, source governance, reviewer training, runbook, baseline measurements, pilot cohort and support process. | Start pilot only after required controls, data approval, and staff capacity are confirmed. |
+| Pilot | Weeks 5–10 | Evaluate the assistant with selected staff and representative approved cases. | Controlled production-like workflow, review queue, weekly reports, incident log, KPI dashboard, staff feedback, updated ROI model. | Expand only if safety, quality, service, privacy, and value thresholds are met. |
+| Full deployment | Weeks 11–16+ | Introduce the approved use cases to the defined service operation. | Production controls, support ownership, retention and deletion routines, monitoring, training, change-management plan, service-level targets, and—if included in the approved scope—a case-management layer for case creation, owner assignment, SLA monitoring, and completion tracking. | Continue, revise, or stop based on post-launch review. |
 | Optional scale | After month 4 | Extend volume, teams, languages, channels, or integrations where justified. | Scale business case, additional evaluation sets, integration and capacity plan, revised risk assessment. | Scale only after a separate approval for each material scope expansion. |
 
 ### Milestones
@@ -73,9 +73,9 @@ Use a staged, value-based commercial structure rather than pricing solely by mod
 
 | Offer | Indicative commercial structure | Purpose |
 |---|---|---|
-| Discovery and readiness assessment | Fixed fee, scoped to 1?2 weeks | Confirm use cases, data, risks, baseline, and pilot design. |
-| POC | Fixed fee, typically ?5,000??10,000 | Demonstrate workflow fit using synthetic, de-identified, or approved data. |
-| Controlled pilot | Implementation fee plus ?2,000??5,000/month platform and support fee, excluding agreed third-party usage | Operate with a selected team, human review, monitoring, and KPI reporting. |
+| Discovery and readiness assessment | Fixed fee, scoped to 1–2 weeks | Confirm use cases, data, risks, baseline, and pilot design. |
+| POC | Fixed fee, typically €5,000–€10,000 | Demonstrate workflow fit using synthetic, de-identified, or approved data. |
+| Controlled pilot | Implementation fee plus €2,000–€5,000/month platform and support fee, excluding agreed third-party usage | Operate with a selected team, human review, monitoring, and KPI reporting. |
 | Full deployment | One-time implementation and integration fee plus annual subscription or managed-service fee | Production controls, support, governance, integrations, and agreed service levels. |
 | Optional scale | Volume, team, channel, language, or integration add-ons | Price additional risk, support, capacity, and evaluation work explicitly. |
 
@@ -83,9 +83,9 @@ These are commercial planning bands, not quotations. Final pricing should reflec
 
 ### Differentiator
 
-The differentiator is a safety-first, approval-routed workflow designed for insurance information work. It combines approved-source retrieval, PII minimisation, explicit escalation, staff approval, traceable reporting, and measurable cost telemetry. The proposition is not ?replace the service team?; it is ?improve repetitive service work while keeping insurance accountability with people.?
+The differentiator is a safety-first, staff-notification and approval-routing workflow designed for insurance information work. It combines approved-source retrieval, PII minimisation, explicit escalation, staff review, traceable reporting, and measurable cost telemetry. The current MVP prepares escalation alerts and drafts; official publication remains human-controlled, while interactive approval actions are outside the MVP. The proposition is not "replace the service team"; it is "improve repetitive service work while keeping insurance accountability with people."
 
-The commercial claim should therefore focus on measurable handling efficiency, source-grounded assistance, operational visibility, and controlled risk?not guaranteed autonomous resolution, customer-satisfaction uplift, or headcount reduction.
+The commercial claim should therefore focus on measurable handling efficiency, source-grounded assistance, operational visibility, and controlled risk—not guaranteed autonomous resolution, customer-satisfaction uplift, or headcount reduction.
 
 ## 4. Stakeholder communication plan
 
@@ -130,7 +130,7 @@ Metrics should be calculated from representative, approved test cases and operat
 | Cost per interaction | Actual platform, model, monitoring, and review cost tracked against the ROI model. | Monthly. |
 | Adoption | Intended reviewers use the workflow for the agreed pilot cohort and complete training. | Weekly. |
 
-### Greenlighting pilot ? full deployment
+### Greenlighting pilot — full deployment
 
 Full deployment should be approved only when all of the following are true:
 

@@ -1,4 +1,4 @@
-# GDPR Documentation ? Blue Insurance AI Assistant MVP
+# GDPR Documentation — Blue Insurance AI Assistant MVP
 
 ## Status and scope
 
@@ -183,7 +183,7 @@ Before processing real customer data:
 
 ## Sources
 
-- [Regulation (EU) 2016/679 ? GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)
+- [Regulation (EU) 2016/679 — GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/)
 - [EDPB guidance on DPIAs and high-risk processing](https://www.edpb.europa.eu/documents/guideline/data-protection-impact-assessments-high-risk-processing_en)
 - [EDPB guidance on international transfers](https://www.edpb.europa.eu/system/files/documents/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf)
 - [EDPB information on Standard Contractual Clauses](https://www.edpb.europa.eu/registers/registers-consistency-and-accountability-tools/standard-contractual-clauses-and_en)

@@ -1,4 +1,4 @@
-# Blue Insurance ? AI-Powered Insurance Customer Assistant MVP
+# Blue Insurance — AI-Powered Insurance Customer Assistant MVP
 
 Round 2 develops a safety-first AI customer-assistance MVP for Blue Insurance, an educational case study of a medium-sized insurer. The project demonstrates how AI can support repetitive customer-service work while keeping insurance decisions, escalation, and publication under human control.
 
@@ -13,16 +13,16 @@ The MVP supports four connected use cases:
 3. Log interactions and create weekly employee reports.
 4. Generate evidence-based operational insights and potential knowledge-base improvements.
 
-The system is an approval-routed retrieval-augmented generation workflow. Routine informational enquiries supported by approved sources may receive an automatic chat answer. Unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases are routed to staff, and the workflow does not make insurance decisions or publish official commitments automatically.
+The system is a staff-notification and approval-routing retrieval-augmented generation workflow. Routine informational enquiries supported by approved sources may receive an automatic chat answer. Unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases are routed to staff through an escalation alert, and the workflow does not make insurance decisions or publish official commitments automatically.
 
 ## Main deliverables
 
 ### Use cases and strategy
 
-- [Use case definition](use_case_definition.md) ? business problem, company profile, solution type, stakeholders, success criteria, boundaries, and Round 1 evolution.
-- [Strategic plan](strategic_plan.md) ? strategic direction and implementation priorities.
-- [ROI and risk assessment](roi_risk_assessment.md) ? expected value, costs, risks, and mitigation.
-- [Round 1 decision](feedback/round1_decision.md) ? decisions and adaptations carried into Round 2.
+- [Use case definition](use_case_definition.md) — business problem, company profile, solution type, stakeholders, success criteria, boundaries, and Round 1 evolution.
+- [Strategic plan](strategic_plan.md) — strategic direction and implementation priorities.
+- [ROI and risk assessment](roi_risk_assessment.md) — expected value, costs, risks, and mitigation.
+- [Round 1 decision](feedback/round1_decision.md) — decisions and adaptations carried into Round 2.
 
 ### Research
 
@@ -37,17 +37,17 @@ The system is an approval-routed retrieval-augmented generation workflow. Routin
 - [MVP documentation](mvp/mvp_documentation.md)
 - [MVP workflow](mvp/MVP_workflow.json)
 
-The POC uses a simple keyword match against approved Google Sheets knowledge-base rows. The MVP advances to approved-document ingestion, OpenAI embeddings, Pinecone retrieval, structured safeguards, urgent escalation alerts, and weekly insights.
+The Round 1 POC uses a simple keyword match against selected reference rows in Google Sheets. The Round 2 MVP advances to approved-document ingestion, OpenAI embeddings, Pinecone retrieval, structured safeguards, escalation alerts, and weekly insights. In both workflows, “approved” means permitted for prototype or MVP retrieval; it does not mean formally approved production policy content.
 
 ### Compliance
 
-- [GDPR documentation](compliance/gdpr_documentation.md) ? data flows, processing activities, DPIA summary, data-subject rights, and transfers.
-- [EU AI Act compliance](compliance/eu_ai_act_compliance.md) ? risk classification, transparency obligations, conformity assessment approach, and technical documentation outline.
+- [GDPR documentation](compliance/gdpr_documentation.md) — data flows, processing activities, DPIA summary, data-subject rights, and transfers.
+- [EU AI Act compliance](compliance/eu_ai_act_compliance.md) — risk classification, transparency obligations, conformity assessment approach, and technical documentation outline.
 
 ### Dashboard
 
 - [Dashboard documentation](dashboard/dashboard_documentation.md)
-- Tableau workbook and supporting screenshots are stored in the `dashboard` folder.
+- The Tableau workbook and supporting screenshots are inherited pre-POC discovery materials. They informed the MVP justification but are not populated by the MVP workflow; MVP reporting is stored in `Interactions_Log` and `Weekly_Reports`.
 
 ## MVP architecture
 
@@ -59,7 +59,7 @@ Validate -> download -> split -> embed -> Pinecone approved-docs namespace
                                                 |
 Customer chat -> validate/redact -> enquiry or review processing
                                                 |
-                              safeguards -> human review or staff view
+                              safeguards -> staff notification or staff view
                                                 |
                                       Google Sheets interaction log
                                                 |
@@ -83,9 +83,9 @@ Detailed POC instructions are in [poc_documentation.md](poc/poc_documentation.md
 
 ## Scope and safety boundaries
 
-The project does not automate underwriting, pricing, eligibility, coverage, liability, compensation, renewals, claims adjudication, legal advice, or policy-status decisions. Routine informational chat answers are permitted, but sensitive, unclear, uncertain, unresolved, or otherwise unsafe interactions are approval-routed and official insurance decisions or commitments are never automated.
+The project does not automate underwriting, pricing, eligibility, coverage, liability, compensation, renewals, claims adjudication, legal advice, or policy-status decisions. Routine informational chat answers are permitted, but sensitive, unclear, uncertain, unresolved, or otherwise unsafe interactions are routed to staff for review. Official insurance decisions or commitments are never automated.
 
-Sentiment, topic, uncertainty, and sensitivity labels are descriptive routing signals. They do not establish complaint severity, urgency, regulatory risk, or the truth of a customer's account. Staff remain responsible for reviewing, editing, approving, rejecting, and escalating outputs.
+Sentiment, topic, uncertainty, and sensitivity labels are descriptive routing signals. They do not establish complaint severity, urgency, regulatory risk, or the truth of a customer's account. Staff remain responsible for reviewing the escalation alert, deciding what follow-up is needed, and controlling any official response; interactive editing, approval, rejection, and write-back are outside the current MVP.
 
 ## Current status
 
