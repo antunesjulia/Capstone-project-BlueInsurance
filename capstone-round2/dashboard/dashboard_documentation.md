@@ -27,7 +27,7 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
 ## Key insights 
 
-- 77% of reviews arrive outside standard business hours (including weekends): Customer demand is steady around the clock, with weekends seeing the highest volume.
+- 77% of reviews arrive outside standard business hours (including weekends): Reviews arrive across business and non-business hours, with weekends seeing the highest volume.
 
     MVP Justification: The sample could support testing whether an AI-assisted service workflow could help staff prepare or route feedback received outside standard business hours. It does not establish a 24/7 coverage gap, service availability, or staffing-cost saving.
 
@@ -35,7 +35,7 @@ The dashboard measures describe this sample only. Estimated handling time is bas
 
     MVP Justification: Preparing routine drafts could support a reduction in repetitive staff preparation time (estimated at ~18+ hours out of 69.5 estimated handling hours), subject to measurement of the actual workflow, review effort, and staff time.
 
-- 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%€100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
+- 29% of reviews (117 cases) were flagged for escalation review: 78 mentioned claims delays, 24 mentioned billing or premium disputes, and 15 mentioned aggressive sales. These themes had 94%–100% negative sentiment in this synthetic sample; the labels do not prove severity, urgency, regulatory risk, or the truth of any complaint.
 
     MVP Justification: Sentiment and topic triage could support flagging potentially sensitive or unresolved themes for trained staff review and creating structured employee-report fields. Staff, not the dashboard or model, determine urgency and escalation handling.
 

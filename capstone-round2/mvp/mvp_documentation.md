@@ -52,7 +52,7 @@ Customer chat -> Validate and redact PII -> Enquiry or review ----------------+
 | OpenAI `gpt-4o-mini` | Answers enquiries, drafts review replies, and generates weekly insights. |
 | Google Sheets | Stores interaction records and weekly reports. |
 | LangSmith | Receives trace records for intake and weekly insight runs. |
-| Gmail | Alerts staff when an unsupported document is uploaded or an interaction is classified as urgent. |
+| Gmail | Alerts staff when an unsupported document is uploaded or an interaction requires human review, including urgent escalation cases. |
 | n8n Execution API | Retrieves agent execution data for token and model-cost telemetry; the workflow falls back to estimated tokens when execution data is unavailable. |
 
 Credentials are configured in n8n and are intentionally not documented here. The shareable workflow export contains `REPLACE_WITH_...` placeholders for credential references, the Google Sheets document, Google Drive folder, Pinecone index, alert recipient, n8n host, webhook IDs, and workflow metadata. The export is inactive and must remain so until those placeholders, access controls, and test cases are completed.

@@ -27,7 +27,7 @@ The Round 1 feedback is being incorporated while keeping the core MVP: a safety-
 - Documented that its product references are the starting point for the synthetic policy and FAQ material.
 - Deferred changes to the policy and FAQ documents themselves so their product scope can be updated consistently in a later step.
 
-## What remains to be addressed
+## Historical items noted for follow-up at the time of the Round 1 decision
 
 - Update the dashboard visual labels and remove any leftover citation text from the dashboard documentation.
 - Align the dashboard's automation language with the workflow's approval-routed design: routine informational chat answers may be automatic, while sensitive, unclear, uncertain, unresolved, or negative review cases require staff handling.

@@ -62,7 +62,7 @@ Out of scope are automated underwriting or policy decisions, claims adjudication
 
 **Input:** fictional/synthetic approved Blue Insurance reference documents, a customer question about one of the represented products or related processes, a small approved topic taxonomy, synthetic or de-identified feedback, and prompt-defined tone and escalation guidance.
 
-**Output:** a sourced enquiry response or escalation, review category and sentiment, unresolved-issue or sensitivity flags, an employee report, and a prioritised insights summary. Human reviewers approve, edit, or reject difficult or ambiguous responses, negative-sentiment reviews, and responses involving sensitive or personal data before publication.
+**Output:** a sourced enquiry response or escalation, review category and sentiment, unresolved-issue or sensitivity flags, an employee report, and a prioritised insights summary. The current workflow prepares staff notifications and drafts; reviewers approve, edit, or reject difficult or ambiguous responses, negative-sentiment reviews, and responses involving sensitive or personal data through their existing processes before publication. Interactive reviewer actions and write-back are outside the current MVP.
 
 ## Evaluation
 
