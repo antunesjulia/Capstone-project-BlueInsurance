@@ -1,4 +1,4 @@
-# EU AI Act Compliance ? Blue Insurance AI Assistant MVP
+# EU AI Act Compliance — Blue Insurance AI Assistant MVP
 
 ## Status and scope
 
@@ -39,7 +39,7 @@ It is nevertheless an AI system that directly interacts with people through the 
 
 | Requirement | MVP action |
 |---|---|
-| AI interaction disclosure | Tell the customer at the start of the chat that Blue is an AI assistant. The existing greeting should state this plainly, for example: ?I?m Blue, an AI assistant for Blue Insurance.? Do not imply that the customer is speaking to a human. |
+| AI interaction disclosure | Tell the customer at the start of the chat that Blue is an AI assistant. The existing greeting should state this plainly, for example: "I'm Blue, an AI assistant for Blue Insurance." Do not imply that the customer is speaking to a human. |
 | AI-generated content transparency | Disclose the AI chat interaction and preserve the distinction between routine informational answers, AI drafts, and approved staff responses. Keep `publication_mode: manual_only` for official staff publication and label staff-facing drafts. Confirm which provider-side machine-readable marking obligations apply to the chosen model/API and downstream system. |
 | Human accountability | Keep staff responsible for coverage, claims, legal, compensation, complaint, urgency, and final-publication decisions. Sentiment, topic, and sensitivity flags must remain decision-support signals. |
 | AI literacy | Staff and administrators who operate, review, or rely on the system should receive role-appropriate training on capabilities, limitations, hallucination risk, PII handling, escalation, and the meaning of model classifications. Article 4 AI-literacy obligations apply to providers and deployers. |
@@ -66,7 +66,7 @@ The Commission's current enforcement information indicates that Annex III high-r
 
 ## 3. Conformity Assessment Summary
 
-### Current MVP assessment ? limited risk
+### Current MVP assessment — limited risk
 
 **Assessment result:** the current workflow does not require the formal high-risk conformity-assessment procedure because its documented intended purpose is limited to customer assistance, review drafting, routing, and aggregate reporting. It should not be represented as CE-marked or as having completed an EU high-risk conformity assessment.
 
@@ -187,7 +187,7 @@ If the intended purpose changes to high risk, add:
 
 ## References
 
-- [Regulation (EU) 2024/1689 ? EU Artificial Intelligence Act, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng/)
+- [Regulation (EU) 2024/1689 — EU Artificial Intelligence Act, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng/)
 - [European Commission: AI Act regulatory framework](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
 - [European Commission: Article 50 transparency FAQ](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act)
 - [European Commission: Guidelines on transparency obligations](https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems)

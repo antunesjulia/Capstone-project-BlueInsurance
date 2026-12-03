@@ -9,7 +9,9 @@ This MVP uses an n8n workflow to support Blue Insurance customer service through
 3. Produce a weekly interaction summary with counts by topic, status, and unresolved reason.
 4. Generate prioritised operational and knowledge-base insights from the weekly summary.
 
-The workflow is designed as an approval-routed assistance and triage tool. Routine informational enquiries supported by approved sources may receive an automatic chat answer. Unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases are routed for staff review. The workflow does not make coverage, claims, liability, compensation, legal, or customer-status decisions.
+In this educational MVP, “approved reference documents” means fictional or synthetic documents selected and marked as permitted for retrieval by the workflow. This does not mean that they are formally approved production policy documents, legally validated materials, or a basis for making real insurance decisions.
+
+The workflow is designed as a staff-notification and approval-routing assistance and triage tool. Routine informational enquiries supported by approved sources may receive an automatic chat answer. Unclear, uncertain, unresolved, sensitive, or otherwise unsafe cases are flagged, recorded, and routed to staff through the escalation notification process. The workflow does not make coverage, claims, liability, compensation, legal, or customer-status decisions.
 
 The workflow definition is stored in `MVP_workflow.json` in this folder.
 
@@ -30,7 +32,7 @@ Customer chat -> Validate and redact PII -> Enquiry or review ----------------+
                                               v                                 |
                               Safeguard and escalation evaluation               |
                                               v                                 |
-                              Approval routing or staff presentation             |
+                              Staff notification and approval routing             |
                                               v                                 |
                                   Google Sheets interaction log                |
                                               |
@@ -67,7 +69,7 @@ The ingestion branch keeps the retrieval knowledge base aligned with the approve
 6. `Text Splitter` creates chunks of 800 characters with 120 characters of overlap.
 7. OpenAI embeddings are generated and the chunks are stored in Pinecone.
 
-Only fictional/synthetic approved reference documents placed in the approved document folder should be treated as authoritative prototype knowledge.
+Only fictional/synthetic approved reference documents placed in the approved document folder should be treated as authoritative prototype knowledge. The approval marker controls whether the workflow may retrieve a document; it does not represent formal Blue Insurance, legal, compliance, or production approval.
 
 ## 5. Workflow B: customer intake
 
@@ -97,7 +99,7 @@ For enquiry processing, the workflow attempts to retrieve exact token usage from
 
 ### 5.3 Enquiries
 
-Enquiries are sent to the Pinecone-backed AI Agent. The agent must:
+Enquiries are sent to the Pinecone-backed AI agent. The agent must:
 
 - search fictional/synthetic approved reference documents before answering;
 - answer only from retrieved approved content;
@@ -106,7 +108,7 @@ Enquiries are sent to the Pinecone-backed AI Agent. The agent must:
 - flag uncertainty, complaints, hostility, legal threats, or urgent distress;
 - avoid inventing policy terms or making coverage or claims decisions.
 
-If approved sources do not answer the question, conflict, or the message is a complaint or sensitive case, the workflow creates a reassuring escalation response for staff follow-up.
+If approved sources do not answer the question, conflict, or the message is a complaint or sensitive case, the workflow creates a reassuring customer-facing holding response stating that a staff member will follow up. For escalated interactions, it also sends staff an email containing the redacted interaction context, the reason for escalation, and a possible feedback-message draft, while recording the interaction and approval status.
 
 ### 5.4 Reviews
 
@@ -122,9 +124,9 @@ The draft must not confirm customer status or promise coverage, liability, compe
 
 The review tone is currently defined by instructions in the model prompt: warm, clear, courteous, and empathetic, with a reassuring escalation message where appropriate. The MVP does not retrieve or enforce a separate approved tone-guidance document; a governed tone resource can be added in a future version.
 
-## 6. Safeguards and approval routing
+## 6. Safeguards and staff notification
 
-`Code: Evaluate Safeguards & Escalation` normalises the AI output and applies approval rules. Human approval is required when any of the following is true:
+`Code: Evaluate Safeguards & Escalation` normalises the AI output and applies escalation rules. Staff review is required when any of the following is true:
 
 - sentiment is negative;
 - the model reports uncertainty;
@@ -134,10 +136,12 @@ The review tone is currently defined by instructions in the model prompt: warm, 
 
 Responses are assigned to one of two queues:
 
-- `human_approval_required`: staff must review before use.
+- `human_approval_required`: staff must review the notification and draft before official use. The current workflow does not provide an interactive approval, rejection, editing, or write-back interface.
 - `standard_staff_view`: the result is available to staff; routine informational enquiry answers may also be returned in chat, while official staff responses and insurance commitments remain controlled.
 
-All intake results are logged before the final chat output is returned. Routine informational answers can be returned in chat, while flagged cases are routed to staff. The workflow sets `publication_mode` to `manual_only` for official staff publication and does not automatically make insurance decisions or commitments.
+All intake results are logged before the final chat output is returned. Routine informational answers can be returned in chat, while flagged cases are routed to staff. The workflow sets `publication_mode` to `manual_only` for official staff publication and does not automatically make insurance decisions or commitments. The escalation email prepares staff follow-up; it is not a full service-case hand-off.
+
+Operational usefulness is evaluated through the information provided in the staff escalation email and draft response, not through an interactive reviewer interface.
 
 The current MVP does not create a service case, assign an owner, set or monitor a service-level agreement (SLA), or track completion of staff follow-up. These capabilities should be added in a future product version before the workflow is presented as a complete case-management or follow-up solution.
 
