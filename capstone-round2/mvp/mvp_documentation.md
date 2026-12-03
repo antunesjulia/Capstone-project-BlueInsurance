@@ -46,14 +46,14 @@ Customer chat -> Validate and redact PII -> Enquiry or review ----------------+
 | n8n | Orchestrates triggers, branching, AI calls, storage, and logging. |
 | Google Drive | Source for approved FAQ and policy documents. |
 | OpenAI embeddings | Converts approved documents and queries into vectors. |
-| Pinecone | Stores and retrieves approved knowledge in the `approved-docs` namespace of the Blue Insurance index. |
+| Pinecone | Stores and retrieves approved knowledge in the configured `approved-docs` namespace and index. |
 | OpenAI `gpt-4o-mini` | Answers enquiries, drafts review replies, and generates weekly insights. |
 | Google Sheets | Stores interaction records and weekly reports. |
 | LangSmith | Receives trace records for intake and weekly insight runs. |
 | Gmail | Alerts staff when an unsupported document is uploaded or an interaction is classified as urgent. |
 | n8n Execution API | Retrieves agent execution data for token and model-cost telemetry; the workflow falls back to estimated tokens when execution data is unavailable. |
 
-Credentials are configured in n8n and are intentionally not documented here. The shareable workflow export contains `REPLACE_WITH_...` placeholders for credentials, resource IDs, the alert recipient, the n8n host, and other environment-specific values. Although the exported JSON records the workflow as active, it should be treated as inactive until those placeholders, access controls, and test cases are completed.
+Credentials are configured in n8n and are intentionally not documented here. The shareable workflow export contains `REPLACE_WITH_...` placeholders for credential references, the Google Sheets document, Google Drive folder, Pinecone index, alert recipient, n8n host, webhook IDs, and workflow metadata. The export is inactive and must remain so until those placeholders, access controls, and test cases are completed.
 
 ## 4. Workflow A: approved-document ingestion
 
@@ -185,7 +185,7 @@ The final output is approval-gated and includes the generated answer or draft to
 Before activating the workflow:
 
 1. Import the JSON workflow into the target n8n instance.
-2. Replace every `REPLACE_WITH_...` value with an approved environment-specific credential, resource ID, host, webhook, index, or alert recipient. Do not commit those values to the repository.
+2. Replace every `REPLACE_WITH_...` value with an approved environment-specific credential, resource ID, host, webhook, index, or alert recipient. Do not commit those values to the repository. The sanitized export intentionally contains no live credential IDs, resource IDs, personal email addresses, or instance identifiers.
 3. Configure the OpenAI, Pinecone, Google Drive, Google Sheets, Gmail, LangSmith, and n8n API credentials in n8n.
 4. Confirm the approved-document folder contains only authoritative documents.
 5. Confirm the Pinecone index and `approved-docs` namespace are available.
